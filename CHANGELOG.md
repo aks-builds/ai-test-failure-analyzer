@@ -5,6 +5,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) / [Semantic Ver
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-07-24
+
+### Added
+- 6 new framework parsers: Cucumber JSON, TestNG XML, Catch2 XML, GoogleTest XML, TAP protocol, Ava JSON (30 total)
+- Reusable GitHub Action (`action.yml`) with failure gating and PR comment support
+- Test fixtures for 15 frameworks (Playwright, Jest, Newman, JUnit, pytest, k6, Cypress, Mocha, Vitest, Cucumber, TestNG, Catch2, GoogleTest, TAP, Ava)
+- 36 new parser tests covering detection, parsing, error extraction, line numbers, durations
+- Governance files: LICENSE (MIT), CODE_OF_CONDUCT.md, expanded CONTRIBUTING.md
+- Issue templates for new parser contributions and general bug reports
+- OpenSSF Scorecard workflow
+- Dependency review workflow for PRs
+- Ruff lint and format check CI job
+- Python 3.13 added to test matrix
+- pytest-cov coverage reporting in CI
+- FUNDING.yml for GitHub Sponsors
+
+### Changed
+- All GitHub Actions pinned to full commit SHAs (OpenSSF best practice)
+- README reorganized with ecosystem-grouped framework table
+- Test paths widened from `tests/analyzer` to `tests/` to cover all test files
+- pyproject.toml description updated for 30 frameworks
+
 ## [1.0.2] - 2026-06-18
 
 ## [1.0.1] - 2026-06-10
