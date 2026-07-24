@@ -1,5 +1,7 @@
 # Contributing
 
+Pull requests are welcome. This guide covers everything you need to get started.
+
 ## Dev setup
 
 ```bash
@@ -17,24 +19,87 @@ pytest tests/analyzer -q       # Python unit tests
 npm test                       # Node CLI smoke tests
 ```
 
+Both must pass before submitting a PR.
+
+## Project structure
+
+```
+analyzer/
+  parsers/          # one file per framework (playwright_json.py, jest_json.py, ...)
+    base.py         # base class all parsers inherit from
+    registry.py     # auto-discovery and framework detection
+  evidence/         # git, log, config, and dependency-diff collectors
+    collectors/     # individual evidence collector modules
+    correlator.py   # cross-correlate evidence with failures
+    graph.py        # evidence graph builder
+  intelligence/     # clustering, flaky detection, scoring
+  render/           # output formatters (ANSI terminal, markdown, CTRF)
+  ui/               # CLI, TUI, and web interfaces
+  orchestrator.py   # main analysis pipeline (phases 0-8)
+  config.py         # runtime configuration
+  server.py         # MCP server
+bin/
+  cli.js            # Node.js CLI wrapper
+test/
+  cli.test.js       # Node CLI smoke tests
+tests/
+  analyzer/         # Python unit tests
+  fixtures/         # sample test result files for each framework
+skills/             # Claude Code skill definition
+docs/               # additional documentation
+```
+
+## How to add a new framework parser
+
+This is the most common contribution and a great first issue. Each parser follows the same pattern:
+
+1. Create `analyzer/parsers/<framework>_<format>.py`
+2. Inherit from `BaseParser` in `base.py`
+3. Implement `can_parse(data)` - return True if the data matches this framework's format
+4. Implement `parse(data)` - extract test name, status, duration, error message, file, line
+5. Register in `analyzer/parsers/registry.py`
+6. Add a sample fixture in `tests/fixtures/`
+7. Add test cases in `tests/analyzer/test_parsers.py`
+8. Update the framework count in README.md
+
+Look at `analyzer/parsers/jest_json.py` or `analyzer/parsers/newman_json.py` for small, clean examples.
+
 ## Making a change
 
-1. Branch from `main`: `git checkout -b feat/short-description`
+1. Branch from `master`: `git checkout -b feat/short-description`
 2. Write a failing test first (TDD)
 3. Implement the minimal code to pass it
-4. Commit with [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore:`
-5. Open a PR against `main` — CI must pass
+4. Run `pytest tests/analyzer -q` and `npm test`
+5. Commit with [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore:`
+6. Open a PR against `master`
 
-## Good contributions
+Every PR must reference an existing issue. If no issue exists for your change, open one first.
 
-- New framework parsers (Artillery, Gatling, Insomnia CLI, WebdriverIO native)
-- New noise keyword patterns
-- API-only hypothesis templates for additional HTTP patterns
-- Cross-platform fixes
+## Good first contributions
+
+- New framework parsers (see the "new-parser" label on issues)
+- Test fixtures for existing parsers
+- Error message improvements
+- Documentation updates
+- Cross-platform fixes (Windows, macOS, Linux)
+
+## Areas seeking contributions
+
+- Framework parsers for Cucumber, TestNG, Catch2, GoogleTest, TAP, Ava
+- HTML report output
+- YAML config file support (.analyzerrc.yaml)
+- Shell completions (bash, zsh, fish)
+- Better error messages for malformed input files
+
+## Code style
+
+- Python: follow existing style in the codebase, use type hints
+- JavaScript: no external dependencies, Node 18+ built-ins only
+- Tests: descriptive names, one assertion per test when possible
 
 ## Releasing (maintainers only)
 
-1. Go to **Actions → release → Run workflow**, pick bump (`patch` / `minor` / `major`)
+1. Go to **Actions > release > Run workflow**, pick bump (`patch` / `minor` / `major`)
 2. Workflow opens a `release/vX.Y.Z` PR with auto-merge enabled
 3. Once CI passes, the PR merges and `publish.yml` ships to npm + PyPI + GitHub release
 
