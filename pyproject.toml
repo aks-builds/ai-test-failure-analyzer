@@ -58,6 +58,9 @@ Homepage = "https://github.com/aks-builds/ai-test-failure-analyzer"
 include = ["analyzer*"]
 exclude = ["tests*", "node_modules*"]
 
+[tool.setuptools.package-data]
+analyzer = ["py.typed"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
