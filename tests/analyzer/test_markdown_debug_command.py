@@ -1,9 +1,10 @@
 """Tests that render_markdown_report includes a framework-specific debug command."""
+
 from __future__ import annotations
 
-from analyzer.render.markdown import render_markdown_report
-from analyzer.hypothesis import Hypothesis, EvidenceItem
+from analyzer.hypothesis import EvidenceItem, Hypothesis
 from analyzer.parsers.base import NormalizedFailure
+from analyzer.render.markdown import render_markdown_report
 
 
 def _make_failure(fid: str = "f1") -> NormalizedFailure:

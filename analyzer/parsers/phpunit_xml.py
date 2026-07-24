@@ -1,13 +1,17 @@
 """PHPUnit XML results parser."""
+
 from __future__ import annotations
-from pathlib import Path
+
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 
 class PHPUnitXmlParser(Parser):
     """Parses PHPUnit XML output (--log-junit or default).
     Sniff: <phpunit> root element."""
+
     framework = "phpunit"
 
     @classmethod
@@ -36,19 +40,21 @@ class PHPUnitXmlParser(Parser):
             else:
                 error_msg = expected = actual = http = None
                 status = "skipped" if tc.find("skipped") is not None else "passed"
-            results.append(NormalizedFailure(
-                id=make_failure_id("phpunit", suite, title, file_path),
-                framework="phpunit",
-                suite=suite,
-                title=title,
-                file=file_path,
-                line=line,
-                duration_ms=duration_ms,
-                status=status,
-                error_message=error_msg,
-                expected=expected,
-                actual=actual,
-                http=http,
-                raw={"class": suite, "name": title},
-            ))
+            results.append(
+                NormalizedFailure(
+                    id=make_failure_id("phpunit", suite, title, file_path),
+                    framework="phpunit",
+                    suite=suite,
+                    title=title,
+                    file=file_path,
+                    line=line,
+                    duration_ms=duration_ms,
+                    status=status,
+                    error_message=error_msg,
+                    expected=expected,
+                    actual=actual,
+                    http=http,
+                    raw={"class": suite, "name": title},
+                )
+            )
         return results

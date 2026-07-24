@@ -5,7 +5,9 @@ Quality weighting: Tier-1 evidence (weight=2.0) contributes more than
 Tier-2 (weight=1.0). Flaky tests penalise confidence. Contradicting
 evidence reduces score. Hard caps based on evidence quality.
 """
+
 from __future__ import annotations
+
 from analyzer.evidence.graph import EvidenceGraph
 from analyzer.parsers.base import NormalizedFailure
 
@@ -32,10 +34,7 @@ def score_cluster(
     source_types = {n.type for n in linked_nodes}
 
     # Base: sum of edge weights from cluster failures to evidence nodes
-    raw_weight = sum(
-        e.weight for e in graph.edges
-        if e.src in fid_set and e.dst in linked_node_ids
-    )
+    raw_weight = sum(e.weight for e in graph.edges if e.src in fid_set and e.dst in linked_node_ids)
 
     # Corroboration bonus: +5 per independent source type, max +20
     corroboration = min(len(source_types) * 5, 20)
@@ -45,10 +44,9 @@ def score_cluster(
 
     # Flaky penalty: flat -10 if ANY failure in cluster has flakiness_score >= 0.5
     cluster_failures = [f for f in failures if f.id in fid_set]
-    flaky_penalty = 10 if any(
-        f.flakiness_score is not None and f.flakiness_score >= 0.5
-        for f in cluster_failures
-    ) else 0
+    flaky_penalty = (
+        10 if any(f.flakiness_score is not None and f.flakiness_score >= 0.5 for f in cluster_failures) else 0
+    )
 
     # Contradiction penalty: -15 if cluster IS linked to evidence but all of it is Tier-2
     # (evidence present but no Tier-1 node linked = weak signal only)

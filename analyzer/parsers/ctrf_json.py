@@ -1,13 +1,17 @@
 """CTRF (Common Test Results Format) universal schema parser."""
+
 from __future__ import annotations
+
 import json
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 
 class CTRFJsonParser(Parser):
     """Parses CTRF universal schema JSON.
     Sniff: 'results' + 'tool' + 'summary' top-level keys."""
+
     framework = "ctrf"
 
     @classmethod
@@ -23,9 +27,11 @@ class CTRFJsonParser(Parser):
         results: list[NormalizedFailure] = []
         for test in results_obj.get("tests", []):
             raw_status = test.get("status", "unknown")
-            status = "failed" if raw_status == "failed" else (
-                "skipped" if raw_status == "skipped" else (
-                    "flaky" if raw_status == "flaky" else "passed"
+            status = (
+                "failed"
+                if raw_status == "failed"
+                else (
+                    "skipped" if raw_status == "skipped" else ("flaky" if raw_status == "flaky" else "passed")
                 )
             )
             title = test.get("name", "")
@@ -36,23 +42,27 @@ class CTRFJsonParser(Parser):
             expected, actual = parse_assertion(error_msg, error_stack)
             http = parse_http(title, error_msg, error_stack)
             # Preserve CTRF-specific fields in ctrf_extra
-            extra = {k: v for k, v in test.items()
-                     if k not in ("name", "status", "duration", "message", "trace",
-                                  "filePath", "suite")}
-            results.append(NormalizedFailure(
-                id=make_failure_id("ctrf", suite, title, file_path),
-                framework="ctrf",
-                suite=suite,
-                title=title,
-                file=file_path,
-                duration_ms=test.get("duration"),
-                status=status,
-                error_message=error_msg,
-                error_stack=error_stack,
-                expected=expected,
-                actual=actual,
-                http=http,
-                ctrf_extra=extra,
-                raw=test,
-            ))
+            extra = {
+                k: v
+                for k, v in test.items()
+                if k not in ("name", "status", "duration", "message", "trace", "filePath", "suite")
+            }
+            results.append(
+                NormalizedFailure(
+                    id=make_failure_id("ctrf", suite, title, file_path),
+                    framework="ctrf",
+                    suite=suite,
+                    title=title,
+                    file=file_path,
+                    duration_ms=test.get("duration"),
+                    status=status,
+                    error_message=error_msg,
+                    error_stack=error_stack,
+                    expected=expected,
+                    actual=actual,
+                    http=http,
+                    ctrf_extra=extra,
+                    raw=test,
+                )
+            )
         return results

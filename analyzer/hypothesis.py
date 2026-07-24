@@ -15,17 +15,17 @@ from .parsers.base import NormalizedFailure
 
 @dataclass
 class EvidenceItem:
-    source: str          # "test_output" | "source_code" | "git" | "logs" | "config"
-    ref: str             # path/commit/log-line reference
-    excerpt: str         # short snippet (will be truncated when rendered)
+    source: str  # "test_output" | "source_code" | "git" | "logs" | "config"
+    ref: str  # path/commit/log-line reference
+    excerpt: str  # short snippet (will be truncated when rendered)
 
 
 @dataclass
 class Hypothesis:
     cluster_id: str
-    title: str           # 1-line root cause
-    summary: str         # 1-2 sentence explanation
-    confidence: int      # 0-100
+    title: str  # 1-line root cause
+    summary: str  # 1-2 sentence explanation
+    confidence: int  # 0-100
     confidence_justification: str
     affected_tests: list[str]
     evidence_chain: list[EvidenceItem] = field(default_factory=list)
@@ -56,6 +56,7 @@ def _score(cluster: dict, has_git: bool, has_logs: bool, has_config: bool) -> tu
     failure_ids = cluster.get("failure_ids", [])
     if graph is not None:
         from .intelligence.scorer import score_cluster
+
         return score_cluster(cluster.get("cluster_id", "C?"), failure_ids, graph, failures)
     # Legacy path (v1 behavior)
     sources = 1
@@ -200,42 +201,52 @@ def form_hypotheses(
         chain: list[EvidenceItem] = []
         for f in cluster_failures[:3]:  # cap evidence excerpts per cluster
             if f.error_message:
-                chain.append(EvidenceItem(
-                    source="test_output",
-                    ref=f"{f.file}:{f.line}" if f.line else f.file,
-                    excerpt=(f.error_message or "")[:200],
-                ))
+                chain.append(
+                    EvidenceItem(
+                        source="test_output",
+                        ref=f"{f.file}:{f.line}" if f.line else f.file,
+                        excerpt=(f.error_message or "")[:200],
+                    )
+                )
         # Source-code excerpt: just reference the failing test file
         for f in cluster_failures[:2]:
-            chain.append(EvidenceItem(
-                source="source_code",
-                ref=f"{f.file}:{f.line}",
-                excerpt=f.title,
-            ))
+            chain.append(
+                EvidenceItem(
+                    source="source_code",
+                    ref=f"{f.file}:{f.line}",
+                    excerpt=f.title,
+                )
+            )
         # Git excerpt
         for commit_hash in cluster.get("shared_commits", [])[:2]:
             commit = next((c for c in git.get("commits", []) if c["hash"] == commit_hash), None)
             if commit:
-                chain.append(EvidenceItem(
-                    source="git",
-                    ref=commit["hash"],
-                    excerpt=commit["subject"],
-                ))
+                chain.append(
+                    EvidenceItem(
+                        source="git",
+                        ref=commit["hash"],
+                        excerpt=commit["subject"],
+                    )
+                )
         # Log excerpts attached at correlator time live in matrix rows; we keep counts only
         log_count = sum(id_to_row.get(i, {}).get("log_matches", 0) for i in cluster["failure_ids"])
         if log_count:
-            chain.append(EvidenceItem(
-                source="logs",
-                ref=f"{log_count} matching log lines",
-                excerpt="see log_scan output",
-            ))
+            chain.append(
+                EvidenceItem(
+                    source="logs",
+                    ref=f"{log_count} matching log lines",
+                    excerpt="see log_scan output",
+                )
+            )
         # Config evidence (single marker; not per-cluster)
         if config.get("available"):
-            chain.append(EvidenceItem(
-                source="config",
-                ref=", ".join(c["path"] for c in config.get("files", [])[:3]),
-                excerpt="config snapshot available",
-            ))
+            chain.append(
+                EvidenceItem(
+                    source="config",
+                    ref=", ".join(c["path"] for c in config.get("files", [])[:3]),
+                    excerpt="config snapshot available",
+                )
+            )
 
         buggy = None
         if cluster_failures:

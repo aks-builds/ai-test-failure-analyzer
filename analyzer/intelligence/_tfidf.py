@@ -1,5 +1,7 @@
 """TF-IDF cosine similarity — pure Python stdlib, no numpy/scikit-learn."""
+
 from __future__ import annotations
+
 import math
 import re
 from collections import Counter
@@ -9,8 +11,24 @@ def tokenize(text: str | None) -> list[str]:
     """Lowercase, split on non-alphanumeric, filter stopwords and short tokens."""
     if not text:
         return []
-    _STOPWORDS = {"the", "and", "for", "not", "but", "are", "was", "with",
-                  "this", "that", "from", "have", "has", "had", "its", "been"}
+    _STOPWORDS = {
+        "the",
+        "and",
+        "for",
+        "not",
+        "but",
+        "are",
+        "was",
+        "with",
+        "this",
+        "that",
+        "from",
+        "have",
+        "has",
+        "had",
+        "its",
+        "been",
+    }
     tokens = re.split(r"[^a-z0-9]+", text.lower())
     return [t for t in tokens if len(t) >= 3 and t not in _STOPWORDS]
 

@@ -17,11 +17,15 @@ from ..security import MAX_GIT_COMMITS, validate_git_args
 # Risk patterns: when a commit message or filename matches one of these,
 # we flag the commit as HIGH RISK for test failures.
 RISK_PATTERNS = {
-    "endpoint_rename": re.compile(r"\b(rename|move|restructure|refactor).{0,30}(route|endpoint|api|path)\b", re.IGNORECASE),
+    "endpoint_rename": re.compile(
+        r"\b(rename|move|restructure|refactor).{0,30}(route|endpoint|api|path)\b", re.IGNORECASE
+    ),
     "migration": re.compile(r"\b(migration|migrate|schema|drop|alter|purge|truncate)\b", re.IGNORECASE),
     "auth_change": re.compile(r"\b(auth|session|token|login|oauth|jwt)\b", re.IGNORECASE),
     "config_change": re.compile(r"\b(config|env|baseurl|base_url|pool|timeout|workers)\b", re.IGNORECASE),
-    "dependency_change": re.compile(r"\b(upgrade|bump|update|dependency|deps|package\.json|requirements)\b", re.IGNORECASE),
+    "dependency_change": re.compile(
+        r"\b(upgrade|bump|update|dependency|deps|package\.json|requirements)\b", re.IGNORECASE
+    ),
     "breaking": re.compile(r"\b(breaking|backward[- ]?incompat|v[0-9]+\.[0-9]+\.[0-9]+)\b", re.IGNORECASE),
 }
 
@@ -80,7 +84,14 @@ def scan_git_history(
 
     # Use a format that's unambiguous to parse: %x1f field-sep, %x1e record-sep
     fmt = "%H%x1f%h%x1f%an%x1f%ad%x1f%s"
-    args = ["log", f"--pretty=format:{fmt}", "--date=short", "--name-only", f"-n{max_commits}", f"--since={since}"]
+    args = [
+        "log",
+        f"--pretty=format:{fmt}",
+        "--date=short",
+        "--name-only",
+        f"-n{max_commits}",
+        f"--since={since}",
+    ]
     if paths:
         args.append("--")
         args.extend(paths)
@@ -108,16 +119,18 @@ def scan_git_history(
             continue
         files = [ln.strip() for ln in lines[1:] if ln.strip()]
         risks = _flag_risks(subject, files)
-        commits.append({
-            "hash": short_hash,
-            "full_hash": full_hash,
-            "author": author,
-            "date": date,
-            "subject": subject,
-            "files": files,
-            "risk_flags": risks,
-            "is_high_risk": bool(risks),
-        })
+        commits.append(
+            {
+                "hash": short_hash,
+                "full_hash": full_hash,
+                "author": author,
+                "date": date,
+                "subject": subject,
+                "files": files,
+                "risk_flags": risks,
+                "is_high_risk": bool(risks),
+            }
+        )
 
     high_risk = sum(1 for c in commits if c["is_high_risk"])
     return {

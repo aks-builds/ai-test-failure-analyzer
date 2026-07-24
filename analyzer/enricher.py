@@ -3,12 +3,15 @@
 Uses urllib.request (stdlib) to call any compatible LLM endpoint.
 Never required for the deterministic analysis to work.
 """
+
 from __future__ import annotations
+
 import json
 import os
-import urllib.request
 import urllib.error
+import urllib.request
 from dataclasses import dataclass
+
 from analyzer.orchestrator import AnalysisResult
 
 _PROMPT_TEMPLATE = """\
@@ -32,7 +35,7 @@ _CLAUDE_ENDPOINT = "https://api.anthropic.com/v1/messages"
 
 @dataclass
 class EnrichConfig:
-    provider: str   # "claude" | "openai" | "ollama" | "custom"
+    provider: str  # "claude" | "openai" | "ollama" | "custom"
     endpoint: str
     api_key: str
     model: str
@@ -40,11 +43,11 @@ class EnrichConfig:
     def __repr__(self) -> str:
         return (
             f"EnrichConfig(provider={self.provider!r}, endpoint={self.endpoint!r}, "
-            f"api_key=\"***\", model={self.model!r})"
+            f'api_key="***", model={self.model!r})'
         )
 
     @classmethod
-    def from_env(cls) -> "EnrichConfig":
+    def from_env(cls) -> EnrichConfig:
         key = os.environ.get("ATFA_LLM_KEY") or os.environ.get("OPENAI_API_KEY")
         if not key:
             raise ValueError("No LLM API key configured. Set ATFA_LLM_KEY or OPENAI_API_KEY.")
@@ -81,11 +84,13 @@ def _build_prompt(result: AnalysisResult) -> str:
 
 
 def _call_openai(config: EnrichConfig, prompt: str) -> str:
-    body = json.dumps({
-        "model": config.model,
-        "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": 400,
-    }).encode()
+    body = json.dumps(
+        {
+            "model": config.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": 400,
+        }
+    ).encode()
     req = urllib.request.Request(
         config.endpoint,
         data=body,
@@ -101,11 +106,13 @@ def _call_openai(config: EnrichConfig, prompt: str) -> str:
 
 def _call_ollama(config: EnrichConfig, prompt: str) -> str:
     try:
-        body = json.dumps({
-            "model": config.model,
-            "messages": [{"role": "user", "content": prompt}],
-            "stream": False,
-        }).encode()
+        body = json.dumps(
+            {
+                "model": config.model,
+                "messages": [{"role": "user", "content": prompt}],
+                "stream": False,
+            }
+        ).encode()
         req = urllib.request.Request(
             config.endpoint,
             data=body,
@@ -119,11 +126,13 @@ def _call_ollama(config: EnrichConfig, prompt: str) -> str:
 
 
 def _call_claude(config: EnrichConfig, prompt: str) -> str:
-    body = json.dumps({
-        "model": config.model,
-        "max_tokens": 400,
-        "messages": [{"role": "user", "content": prompt}],
-    }).encode()
+    body = json.dumps(
+        {
+            "model": config.model,
+            "max_tokens": 400,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+    ).encode()
     req = urllib.request.Request(
         config.endpoint,
         data=body,

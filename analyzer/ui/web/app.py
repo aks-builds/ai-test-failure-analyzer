@@ -18,15 +18,14 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
+from fastapi import FastAPI, Form, HTTPException, Request  # noqa: E402
+from fastapi.responses import HTMLResponse, PlainTextResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+from fastapi.templating import Jinja2Templates  # noqa: E402
 
-from ...config import github_repository, github_token
-from ...github_integration import create_issue_from_hypothesis, detect_default_repo
-from ...orchestrator import AnalysisResult, analyze
-from ...render.markdown import render_markdown_report
+from ...config import github_repository, github_token  # noqa: E402
+from ...github_integration import create_issue_from_hypothesis, detect_default_repo  # noqa: E402
+from ...orchestrator import AnalysisResult, analyze  # noqa: E402
 
 ROOT = Path(__file__).parent
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
@@ -99,7 +98,9 @@ async def do_issue(
     try:
         result: AnalysisResult | None = _last_result.get("result")
         if not result or not result.hypotheses:
-            return HTMLResponse("<div class='alert error'>No analysis result in memory. Run analysis first.</div>")
+            return HTMLResponse(
+                "<div class='alert error'>No analysis result in memory. Run analysis first.</div>"
+            )
 
         hyp = next((h for h in result.hypotheses if h.cluster_id == cluster_id), result.hypotheses[0])
         is_dry = live != "1" or not github_token()
@@ -118,11 +119,13 @@ async def do_issue(
                 f"<div class='alert info'>Dry-run preview:<br>"
                 f"<b>Repo:</b> {escape(str(wc.get('repo', '')))}<br>"
                 f"<b>Title:</b> {escape(str(wc.get('title', '')))}<br>"
-                f"<b>Labels:</b> {escape(', '.join(str(l) for l in wc.get('labels', [])))}<br>"
+                f"<b>Labels:</b> {escape(', '.join(str(lb) for lb in wc.get('labels', [])))}<br>"
                 f"<b>Body:</b> {body_bytes} bytes</div>"
             )
         _log.warning("Issue creation failed: %s", out.get("reason", "unknown"))
-        return HTMLResponse("<div class='alert error'>&#x2717; Could not create issue. Check server logs.</div>")
+        return HTMLResponse(
+            "<div class='alert error'>&#x2717; Could not create issue. Check server logs.</div>"
+        )
     except Exception:
         _log.exception("Unhandled error in /issue endpoint")
         return HTMLResponse("<div class='alert error'>&#x2717; Operation failed. Check server logs.</div>")
@@ -145,8 +148,10 @@ def run(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True) ->
     import uvicorn
 
     if open_browser:
+
         def _open() -> None:
             import time as _t
+
             _t.sleep(0.8)
             webbrowser.open(f"http://{host}:{port}/")
 

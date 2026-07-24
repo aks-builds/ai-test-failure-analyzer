@@ -7,8 +7,8 @@ from typing import Any
 
 from ..hypothesis import Hypothesis
 from ..parsers.base import NormalizedFailure
-from ..security import strip_html
 from ..remediation import run_command_for_framework
+from ..security import strip_html
 
 
 def _confidence_bar(score: int) -> str:
@@ -72,7 +72,9 @@ def render_markdown_report(
         for i, f in enumerate(failed, 1):
             got = (f.http or {}).get("status_got") or f.actual or "?"
             exp = (f.http or {}).get("status_expected") or f.expected or "?"
-            lines.append(f"| {i} | {strip_html(f.title)} | `{f.file}{':'+str(f.line) if f.line else ''}` | {got} | {exp} |")
+            lines.append(
+                f"| {i} | {strip_html(f.title)} | `{f.file}{':' + str(f.line) if f.line else ''}` | {got} | {exp} |"
+            )
     else:
         lines.append("_No failing tests._")
     lines.append("")
@@ -94,7 +96,9 @@ def render_markdown_report(
     for h in hypotheses:
         lines.append(f"### {h.cluster_id} — {h.title}")
         lines.append("")
-        lines.append(f"**Confidence**: `{h.confidence}%` `{_confidence_bar(h.confidence)}` — _{h.confidence_justification}_")
+        lines.append(
+            f"**Confidence**: `{h.confidence}%` `{_confidence_bar(h.confidence)}` — _{h.confidence_justification}_"
+        )
         lines.append("")
         lines.append(h.summary)
         lines.append("")

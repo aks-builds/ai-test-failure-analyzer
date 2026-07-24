@@ -1,5 +1,7 @@
 """FlakyHistoryCollector — reads .atfa/history.json for flaky test scoring. Tier-2."""
+
 from __future__ import annotations
+
 import json
 from pathlib import Path
 
@@ -21,19 +23,20 @@ def _load_history(workspace: Path) -> dict:
         return {"runs": []}
 
 
-def append_run(workspace: Path, run_id: str, timestamp: str, framework: str,
-               failures: list) -> None:
+def append_run(workspace: Path, run_id: str, timestamp: str, framework: str, failures: list) -> None:
     """Write-back: append current run results to history. Called by orchestrator."""
     p = workspace / _HISTORY_FILE
     p.parent.mkdir(exist_ok=True)
     history = _load_history(workspace)
     history.setdefault("runs", [])
-    history["runs"].append({
-        "run_id": run_id,
-        "timestamp": timestamp,
-        "framework": framework,
-        "failures": [{"id": f.id, "status": f.status} for f in failures],
-    })
+    history["runs"].append(
+        {
+            "run_id": run_id,
+            "timestamp": timestamp,
+            "framework": framework,
+            "failures": [{"id": f.id, "status": f.status} for f in failures],
+        }
+    )
     history["runs"] = history["runs"][-_MAX_RUNS:]
     p.write_text(json.dumps(history, indent=2), encoding="utf-8")
     # Ensure .atfa/ is gitignored
@@ -46,6 +49,7 @@ def append_run(workspace: Path, run_id: str, timestamp: str, framework: str,
 
 class FlakyHistoryCollector(EvidenceCollector):
     """Reads local run history for flaky test pattern detection. Tier-2."""
+
     name = "flaky_history"
     tier = "tier2"
 
@@ -80,6 +84,5 @@ class FlakyHistoryCollector(EvidenceCollector):
             available=bool(runs),
             nodes=nodes,
             summary={"runs": len(runs)},
-            legacy={"available": bool(runs), "history": history,
-                    "summary": {"runs": len(runs)}},
+            legacy={"available": bool(runs), "history": history, "summary": {"runs": len(runs)}},
         )

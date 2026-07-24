@@ -1,5 +1,7 @@
 """ContractDiffCollector — detects breaking changes in committed OpenAPI/Pact specs."""
+
 from __future__ import annotations
+
 import re
 import subprocess
 from pathlib import Path
@@ -31,7 +33,10 @@ def _git_diff_file(workspace: Path, file_path: Path) -> str | None:
         rel = file_path.relative_to(workspace)
         result = subprocess.run(
             ["git", "diff", "HEAD~1", "--", str(rel)],
-            cwd=str(workspace), capture_output=True, text=True, timeout=10,
+            cwd=str(workspace),
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
         return result.stdout if result.returncode == 0 else None
     except Exception:
@@ -55,6 +60,7 @@ def _extract_breaking_changes(diff: str) -> list[str]:
 
 class ContractDiffCollector(EvidenceCollector):
     """Detects breaking API contract changes vs HEAD~1. Tier-1."""
+
     name = "contract_diff"
     tier = "tier1"
 
@@ -84,19 +90,24 @@ class ContractDiffCollector(EvidenceCollector):
                 continue
             all_changes.extend(breaking)
             for i, change in enumerate(breaking):
-                nodes.append(EvidenceNode(
-                    id=f"contract:{spec_file.name}:{i}",
-                    type="contract",
-                    ref=str(spec_file.relative_to(workspace)),
-                    weight=2.0,
-                    excerpt=change[:200],
-                ))
+                nodes.append(
+                    EvidenceNode(
+                        id=f"contract:{spec_file.name}:{i}",
+                        type="contract",
+                        ref=str(spec_file.relative_to(workspace)),
+                        weight=2.0,
+                        excerpt=change[:200],
+                    )
+                )
         return EvidenceBundle(
             collector_name="contract_diff",
             tier="tier1",
             available=bool(nodes),
             nodes=nodes,
             summary={"breaking_changes": len(all_changes)},
-            legacy={"available": bool(nodes), "breaking_changes": all_changes,
-                    "summary": {"breaking_changes": len(all_changes)}},
+            legacy={
+                "available": bool(nodes),
+                "breaking_changes": all_changes,
+                "summary": {"breaking_changes": len(all_changes)},
+            },
         )

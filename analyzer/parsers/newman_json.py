@@ -31,9 +31,7 @@ class NewmanJsonParser(Parser):
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
 
-        collection_name = (
-            data.get("collection", {}).get("info", {}).get("name") or "Newman"
-        )
+        collection_name = data.get("collection", {}).get("info", {}).get("name") or "Newman"
         out: list[NormalizedFailure] = []
 
         for execution in data.get("run", {}).get("executions", []):
@@ -52,42 +50,50 @@ class NewmanJsonParser(Parser):
             status_code = response.get("code")
             response_time = response.get("responseTime")
 
-            http = {
-                "method": method or None,
-                "url": url or None,
-                "status_got": status_code,
-                "status_expected": None,
-                "response_time_ms": response_time,
-            } if (url or status_code is not None) else None
+            http = (
+                {
+                    "method": method or None,
+                    "url": url or None,
+                    "status_got": status_code,
+                    "status_expected": None,
+                    "response_time_ms": response_time,
+                }
+                if (url or status_code is not None)
+                else None
+            )
 
             assertions = execution.get("assertions") or []
             failed = [a for a in assertions if a.get("error") is not None]
 
             if not failed:
-                out.append(NormalizedFailure(
-                    id=make_failure_id(cls.framework, collection_name, item_name, ""),
-                    framework=cls.framework,
-                    suite=collection_name,
-                    title=item_name,
-                    file="",
-                    status="passed",
-                    http=http,
-                ))
+                out.append(
+                    NormalizedFailure(
+                        id=make_failure_id(cls.framework, collection_name, item_name, ""),
+                        framework=cls.framework,
+                        suite=collection_name,
+                        title=item_name,
+                        file="",
+                        status="passed",
+                        http=http,
+                    )
+                )
             else:
                 for assertion in failed:
                     err = assertion.get("error") or {}
                     err_msg = err.get("message", "") if isinstance(err, dict) else str(err)
                     assertion_name = assertion.get("assertion", "")
                     title = f"{item_name} — {assertion_name}" if assertion_name else item_name
-                    out.append(NormalizedFailure(
-                        id=make_failure_id(cls.framework, collection_name, title, ""),
-                        framework=cls.framework,
-                        suite=collection_name,
-                        title=title,
-                        file="",
-                        status="failed",
-                        error_message=err_msg,
-                        http=http,
-                    ))
+                    out.append(
+                        NormalizedFailure(
+                            id=make_failure_id(cls.framework, collection_name, title, ""),
+                            framework=cls.framework,
+                            suite=collection_name,
+                            title=title,
+                            file="",
+                            status="failed",
+                            error_message=err_msg,
+                            http=http,
+                        )
+                    )
 
         return out

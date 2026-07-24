@@ -1,13 +1,17 @@
 """Robot Framework XML results parser."""
+
 from __future__ import annotations
-from pathlib import Path
+
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 
 class RobotXmlParser(Parser):
     """Parses Robot Framework output.xml.
     Sniff: <robot generator="Robot ..."> root element."""
+
     framework = "robot"
 
     @classmethod
@@ -24,9 +28,7 @@ class RobotXmlParser(Parser):
             if status_el is None:
                 continue
             raw_status = status_el.get("status", "UNKNOWN")
-            status = "failed" if raw_status == "FAIL" else (
-                "skipped" if raw_status == "SKIP" else "passed"
-            )
+            status = "failed" if raw_status == "FAIL" else ("skipped" if raw_status == "SKIP" else "passed")
             error_msg = (status_el.text or "").strip() or None
             # Collect FAIL messages from keywords
             if not error_msg:
@@ -37,19 +39,21 @@ class RobotXmlParser(Parser):
             expected, actual = parse_assertion(error_msg, None)
             http = parse_http(test_name, error_msg, None)
             source = suite_el.get("source", "unknown")
-            results.append(NormalizedFailure(
-                id=make_failure_id("robot", name, test_name, source),
-                framework="robot",
-                suite=name,
-                title=test_name,
-                file=source,
-                status=status,
-                error_message=error_msg,
-                expected=expected,
-                actual=actual,
-                http=http,
-                raw={"suite": name},
-            ))
+            results.append(
+                NormalizedFailure(
+                    id=make_failure_id("robot", name, test_name, source),
+                    framework="robot",
+                    suite=name,
+                    title=test_name,
+                    file=source,
+                    status=status,
+                    error_message=error_msg,
+                    expected=expected,
+                    actual=actual,
+                    http=http,
+                    raw={"suite": name},
+                )
+            )
         for child_suite in suite_el.findall("suite"):
             cls._parse_suite(child_suite, results, name)
 

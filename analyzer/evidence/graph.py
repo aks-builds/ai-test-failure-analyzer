@@ -1,13 +1,15 @@
 """EvidenceGraph — pure Python adjacency list for evidence correlation."""
+
 from __future__ import annotations
-from dataclasses import dataclass, field
+
+from dataclasses import dataclass
 
 
 @dataclass
 class EvidenceNode:
     id: str
-    type: str    # "failure"|"commit"|"log_line"|"dep_change"|"span"|"config"|"contract"
-    ref: str     # file:line, commit hash, log line, etc.
+    type: str  # "failure"|"commit"|"log_line"|"dep_change"|"span"|"config"|"contract"
+    ref: str  # file:line, commit hash, log line, etc.
     weight: float  # tier1=2.0, tier2=1.0, noise=0.0
     excerpt: str
 

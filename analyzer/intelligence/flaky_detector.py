@@ -4,21 +4,57 @@ Research basis:
   FlaKat (arXiv 2403.01003): 7-category classifier, F1=0.67 on IDoFT dataset.
   arXiv 2504.16777: Jaccard distance on run-sets for co-flaky grouping.
 """
+
 from __future__ import annotations
+
 from analyzer.parsers.base import NormalizedFailure
+
 # FlaKat 7-category keyword signals
 _CATEGORY_SIGNALS: dict[str, list[str]] = {
-    "ID": ["timeout", "timed out", "stale element", "detached", "intercept",
-           "element not found", "no such element", "element not visible",
-           "waitfor", "waituntil"],
-    "OD": ["already exists", "duplicate key", "unique constraint",
-           "beforeall", "aftereach", "setup", "teardown", "test order"],
+    "ID": [
+        "timeout",
+        "timed out",
+        "stale element",
+        "detached",
+        "intercept",
+        "element not found",
+        "no such element",
+        "element not visible",
+        "waitfor",
+        "waituntil",
+    ],
+    "OD": [
+        "already exists",
+        "duplicate key",
+        "unique constraint",
+        "beforeall",
+        "aftereach",
+        "setup",
+        "teardown",
+        "test order",
+    ],
     "OD-Vic": ["setup failed", "beforeall failed", "fixture setup"],
     "OD-Brit": ["teardown failed", "afterall failed", "fixture teardown"],
-    "NOD": ["random", "concurrent", "race condition", "deadlock", "async",
-            "nondeterministic", "non-deterministic", "parallel"],
-    "UD": ["econnrefused", "enotfound", "network", "dns", "socket hang up",
-           "fetch failed", "connect etimedout", "connection refused"],
+    "NOD": [
+        "random",
+        "concurrent",
+        "race condition",
+        "deadlock",
+        "async",
+        "nondeterministic",
+        "non-deterministic",
+        "parallel",
+    ],
+    "UD": [
+        "econnrefused",
+        "enotfound",
+        "network",
+        "dns",
+        "socket hang up",
+        "fetch failed",
+        "connect etimedout",
+        "connection refused",
+    ],
     "NDOD": ["flaky", "intermittent", "sometimes fails", "occasionally"],
 }
 
@@ -59,10 +95,7 @@ def _history_flakiness(failure_id: str, history: dict) -> float:
     total_runs = len(runs)
     if total_runs < 2:
         return 0.0
-    fail_count = sum(
-        1 for r in runs
-        if any(f["id"] == failure_id for f in r.get("failures", []))
-    )
+    fail_count = sum(1 for r in runs if any(f["id"] == failure_id for f in r.get("failures", [])))
     pass_count = total_runs - fail_count
     if fail_count == 0 or pass_count == 0:
         return 0.0
@@ -82,7 +115,7 @@ def detect_flaky(
     if not failures:
         return failures
 
-    for i, failure in enumerate(failures):
+    for _i, failure in enumerate(failures):
         score = 0.0
 
         # Signal 1: FlaKat category classification

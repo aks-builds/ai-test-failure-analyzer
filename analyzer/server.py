@@ -19,12 +19,13 @@ from mcp.server.fastmcp import Context, FastMCP
 
 from . import __version__
 from .config import github_repository, github_token, settings
-from .elicit import QUESTIONS, get as get_question
+from .elicit import QUESTIONS
+from .elicit import get as get_question
 from .evidence import cluster_failures, correlate, scan_config, scan_git_history, scan_logs
 from .github_integration import create_issue_from_hypothesis
 from .hypothesis import form_hypotheses
 from .orchestrator import analyze as run_analyze
-from .parsers import detect, parse
+from .parsers import parse
 from .render.markdown import render_markdown_report
 
 # Single FastMCP instance — name shows up in the MCP client picker
@@ -85,7 +86,9 @@ async def collect_failures(
             "skipped": sum(1 for f in failures if f.status == "skipped"),
         },
         "failures": [f.to_dict() for f in failures],
-        "evidence": [{"source": "test_output", "ref": str(path), "excerpt": f"parsed {len(failures)} test records"}],
+        "evidence": [
+            {"source": "test_output", "ref": str(path), "excerpt": f"parsed {len(failures)} test records"}
+        ],
     }
 
 
@@ -108,7 +111,7 @@ async def read_test_intent(file: str, line: int | None = None) -> dict[str, Any]
     if line and 0 < line <= len(lines):
         start = max(0, line - 6)
         end = min(len(lines), line + 6)
-        excerpt = "\n".join(f"{i+1}: {lines[i]}" for i in range(start, end))
+        excerpt = "\n".join(f"{i + 1}: {lines[i]}" for i in range(start, end))
 
     # Find inline comments — for TypeScript/JavaScript/Python style
     comments: list[str] = []
@@ -123,7 +126,13 @@ async def read_test_intent(file: str, line: int | None = None) -> dict[str, Any]
         "line": line,
         "excerpt": excerpt,
         "comments": comments[:50],
-        "evidence": [{"source": "source_code", "ref": f"{file}:{line}" if line else file, "excerpt": "intent extracted"}],
+        "evidence": [
+            {
+                "source": "source_code",
+                "ref": f"{file}:{line}" if line else file,
+                "excerpt": "intent extracted",
+            }
+        ],
     }
 
 
@@ -131,7 +140,13 @@ async def read_test_intent(file: str, line: int | None = None) -> dict[str, Any]
 async def scan_git_history_tool(since: str = "30 days ago", max_commits: int = 50) -> dict[str, Any]:
     """Collect recent git commits with risk flags (Phase 3)."""
     git = scan_git_history(_workspace(), since=since, max_commits=max_commits)
-    git["evidence"] = [{"source": "git", "ref": "git log", "excerpt": f"{git['summary']['total']} commits, {git['summary']['high_risk']} high-risk"}]
+    git["evidence"] = [
+        {
+            "source": "git",
+            "ref": "git log",
+            "excerpt": f"{git['summary']['total']} commits, {git['summary']['high_risk']} high-risk",
+        }
+    ]
     return git
 
 
@@ -139,7 +154,13 @@ async def scan_git_history_tool(since: str = "30 days ago", max_commits: int = 5
 async def scan_logs_tool(paths: list[str] | None = None) -> dict[str, Any]:
     """Scan application logs for error-level lines (Phase 4)."""
     logs = scan_logs(_workspace(), paths=paths)
-    logs["evidence"] = [{"source": "logs", "ref": "*.log", "excerpt": f"{logs['summary']['match_count']} matches across {logs['summary']['files_scanned']} files"}]
+    logs["evidence"] = [
+        {
+            "source": "logs",
+            "ref": "*.log",
+            "excerpt": f"{logs['summary']['match_count']} matches across {logs['summary']['files_scanned']} files",
+        }
+    ]
     return logs
 
 
@@ -147,7 +168,13 @@ async def scan_logs_tool(paths: list[str] | None = None) -> dict[str, Any]:
 async def scan_config_tool() -> dict[str, Any]:
     """Scan environment and configuration files (Phase 5)."""
     cfg = scan_config(_workspace())
-    cfg["evidence"] = [{"source": "config", "ref": "env/config files", "excerpt": f"{cfg['summary']['count']} config files read"}]
+    cfg["evidence"] = [
+        {
+            "source": "config",
+            "ref": "env/config files",
+            "excerpt": f"{cfg['summary']['count']} config files read",
+        }
+    ]
     return cfg
 
 
@@ -165,14 +192,23 @@ async def correlate_evidence(
     from .parsers.base import NormalizedFailure
 
     # Reconstruct typed failures from the dict input (MCP transport is JSON)
-    typed = [NormalizedFailure(**{k: v for k, v in f.items() if k in NormalizedFailure.__annotations__}) for f in failures]
+    typed = [
+        NormalizedFailure(**{k: v for k, v in f.items() if k in NormalizedFailure.__annotations__})
+        for f in failures
+    ]
     matrix = correlate(typed, git, logs, config)
     clusters = cluster_failures(typed, matrix["matrix"])
     return {
         "matrix": matrix["matrix"],
         "clusters": clusters,
         "summary": matrix["summary"],
-        "evidence": [{"source": "correlator", "ref": "matrix", "excerpt": f"{len(clusters)} clusters from {len(typed)} failures"}],
+        "evidence": [
+            {
+                "source": "correlator",
+                "ref": "matrix",
+                "excerpt": f"{len(clusters)} clusters from {len(typed)} failures",
+            }
+        ],
     }
 
 
@@ -188,11 +224,16 @@ async def form_hypotheses_tool(
     """Produce ranked hypotheses with confidence scores (Phase 7)."""
     from .parsers.base import NormalizedFailure
 
-    typed = [NormalizedFailure(**{k: v for k, v in f.items() if k in NormalizedFailure.__annotations__}) for f in failures]
+    typed = [
+        NormalizedFailure(**{k: v for k, v in f.items() if k in NormalizedFailure.__annotations__})
+        for f in failures
+    ]
     hyps = form_hypotheses(typed, clusters, matrix, git, logs, config)
     return {
         "hypotheses": [h.to_dict() for h in hyps],
-        "evidence": [{"source": "synthesis", "ref": "hypothesis-engine", "excerpt": f"{len(hyps)} hypotheses formed"}],
+        "evidence": [
+            {"source": "synthesis", "ref": "hypothesis-engine", "excerpt": f"{len(hyps)} hypotheses formed"}
+        ],
     }
 
 
@@ -210,7 +251,10 @@ async def render_report(
     from .hypothesis import EvidenceItem, Hypothesis
     from .parsers.base import NormalizedFailure
 
-    typed_failures = [NormalizedFailure(**{k: v for k, v in f.items() if k in NormalizedFailure.__annotations__}) for f in failures]
+    typed_failures = [
+        NormalizedFailure(**{k: v for k, v in f.items() if k in NormalizedFailure.__annotations__})
+        for f in failures
+    ]
     typed_hyps = []
     for h in hypotheses:
         evidence = [EvidenceItem(**e) for e in h.get("evidence_chain", [])]
@@ -310,9 +354,14 @@ async def analyze(
         loop = asyncio.get_event_loop()
         coro = _elicit(ctx, qid)
         try:
-            ans = loop.run_until_complete(coro) if not loop.is_running() else asyncio.run_coroutine_threadsafe(coro, loop).result(timeout=120)
+            ans = (
+                loop.run_until_complete(coro)
+                if not loop.is_running()
+                else asyncio.run_coroutine_threadsafe(coro, loop).result(timeout=120)
+            )
         except Exception:
             from .elicit import get
+
             q = get(qid)
             ans = q.default or (q.choices[0] if q.choices else "")
         answers[qid] = ans
@@ -420,6 +469,7 @@ def run_http(host: str | None = None, port: int | None = None) -> None:
     except TypeError:
         # older SDK signature
         import os
+
         os.environ["MCP_HTTP_HOST"] = host
         os.environ["MCP_HTTP_PORT"] = str(port)
         mcp.run(transport="streamable-http")

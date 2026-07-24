@@ -76,7 +76,9 @@ def scan_logs(
         except OSError:
             continue
         if size > MAX_FILE_BYTES:
-            scanned.append(f"{f.relative_to(workspace) if _is_subpath(f, workspace) else f} (skipped: {size} bytes > cap)")
+            scanned.append(
+                f"{f.relative_to(workspace) if _is_subpath(f, workspace) else f} (skipped: {size} bytes > cap)"
+            )
             continue
         if total_bytes + size > max_bytes:
             break
@@ -96,12 +98,14 @@ def scan_logs(
             if not m:
                 continue
             level = m.group(1).upper()
-            matches.append({
-                "file": rel,
-                "line_no": i,
-                "level": level,
-                "text": truncate_bytes(line.rstrip()),
-            })
+            matches.append(
+                {
+                    "file": rel,
+                    "line_no": i,
+                    "level": level,
+                    "text": truncate_bytes(line.rstrip()),
+                }
+            )
             per_file_hits += 1
             if per_file_hits >= max_matches_per_file:
                 break

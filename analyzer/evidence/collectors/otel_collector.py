@@ -1,5 +1,7 @@
 """OtelCollector — reads OpenTelemetry trace exports for span correlation. Tier-1."""
+
 from __future__ import annotations
+
 import json
 import os
 import urllib.request
@@ -42,6 +44,7 @@ def _attr_value(attrs: list[dict], key: str):
 
 class OtelCollector(EvidenceCollector):
     """Reads OTel trace export files or HTTP endpoint. Tier-1 when available."""
+
     name = "otel"
     tier = "tier1"
 
@@ -67,7 +70,9 @@ class OtelCollector(EvidenceCollector):
                 data = json.loads(trace_file.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError):
                 return EvidenceBundle(
-                    collector_name="otel", tier="tier1", available=False,
+                    collector_name="otel",
+                    tier="tier1",
+                    available=False,
                     summary={"status": "invalid trace file"},
                     legacy={"available": False, "summary": {"status": "invalid trace file"}},
                 )
@@ -97,13 +102,15 @@ class OtelCollector(EvidenceCollector):
                 f"{'status=' + str(http_status) if http_status else ''} "
                 f"{'ERROR' if is_error else ''}"
             ).strip()
-            nodes.append(EvidenceNode(
-                id=f"span:{span.get('spanId', str(i))}",
-                type="span",
-                ref=http_url or span.get("name", f"span:{i}"),
-                weight=weight,
-                excerpt=excerpt[:200],
-            ))
+            nodes.append(
+                EvidenceNode(
+                    id=f"span:{span.get('spanId', str(i))}",
+                    type="span",
+                    ref=http_url or span.get("name", f"span:{i}"),
+                    weight=weight,
+                    excerpt=excerpt[:200],
+                )
+            )
 
         return EvidenceBundle(
             collector_name="otel",
@@ -111,7 +118,9 @@ class OtelCollector(EvidenceCollector):
             available=bool(nodes),
             nodes=nodes,
             summary={"spans": len(spans), "error_spans": sum(1 for n in nodes if n.weight >= 2.0)},
-            legacy={"available": bool(nodes),
-                    "spans": [n.ref for n in nodes if n.weight >= 2.0],
-                    "summary": {"spans": len(spans)}},
+            legacy={
+                "available": bool(nodes),
+                "spans": [n.ref for n in nodes if n.weight >= 2.0],
+                "summary": {"spans": len(spans)},
+            },
         )

@@ -1,11 +1,16 @@
 """TAP (Test Anything Protocol) parser."""
+
 from __future__ import annotations
+
 import re
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion
 
 _TAP_PLAN_RE = re.compile(r"^(\d+)\.\.(\d+)\s*$", re.MULTILINE)
-_TAP_OK_RE = re.compile(r"^(ok|not ok)\s+(\d+)\s*[-#]?\s*(.*?)(?:\s*#\s*(TODO|SKIP)\s*(.*))?$", re.MULTILINE | re.IGNORECASE)
+_TAP_OK_RE = re.compile(
+    r"^(ok|not ok)\s+(\d+)\s*[-#]?\s*(.*?)(?:\s*#\s*(TODO|SKIP)\s*(.*))?$", re.MULTILINE | re.IGNORECASE
+)
 _TAP_DIAG_RE = re.compile(r"^#\s+(.*)$", re.MULTILINE)
 _TAP_YAML_RE = re.compile(r"^\s{2}---\s*$(.+?)^\s{2}\.\.\.\s*$", re.MULTILINE | re.DOTALL)
 
@@ -13,6 +18,7 @@ _TAP_YAML_RE = re.compile(r"^\s{2}---\s*$(.+?)^\s{2}\.\.\.\s*$", re.MULTILINE | 
 class TapParser(Parser):
     """Parses TAP (Test Anything Protocol) output from node:test, tape, ava --tap, etc.
     Sniff: starts with 'TAP version' or has a '1..N' plan line."""
+
     framework = "tap"
 
     @classmethod
@@ -68,18 +74,20 @@ class TapParser(Parser):
                     error_msg = "\n".join(diag_lines)
 
                 expected, actual = parse_assertion(error_msg, None)
-                results.append(NormalizedFailure(
-                    id=make_failure_id("tap", "", title, str(path)),
-                    framework="tap",
-                    suite="",
-                    title=title,
-                    file=str(path),
-                    status=status,
-                    error_message=error_msg,
-                    expected=expected,
-                    actual=actual,
-                    raw={"line": line, "diagnostics": diag_lines},
-                ))
+                results.append(
+                    NormalizedFailure(
+                        id=make_failure_id("tap", "", title, str(path)),
+                        framework="tap",
+                        suite="",
+                        title=title,
+                        file=str(path),
+                        status=status,
+                        error_message=error_msg,
+                        expected=expected,
+                        actual=actual,
+                        raw={"line": line, "diagnostics": diag_lines},
+                    )
+                )
             else:
                 i += 1
         return results

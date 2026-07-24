@@ -12,12 +12,12 @@ import re
 from pathlib import Path
 
 # ── Size caps (per the threat model in the design plan) ──────────────────────
-MAX_FILE_BYTES = 5 * 1024 * 1024          # 5 MB per file
-MAX_TOTAL_SCAN_BYTES = 50 * 1024 * 1024   # 50 MB across a single scan call
-MAX_LINE_BYTES = 4 * 1024                 # 4 KB per log line
+MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MB per file
+MAX_TOTAL_SCAN_BYTES = 50 * 1024 * 1024  # 50 MB across a single scan call
+MAX_LINE_BYTES = 4 * 1024  # 4 KB per log line
 MAX_GIT_COMMITS = 200
 MAX_RECURSION_DEPTH = 6
-MAX_RAW_RECORD_BYTES = 32 * 1024          # 32 KB cap on raw test records embedded in NormalizedFailure
+MAX_RAW_RECORD_BYTES = 32 * 1024  # 32 KB cap on raw test records embedded in NormalizedFailure
 
 # ── Whitelists ───────────────────────────────────────────────────────────────
 GIT_ALLOWED_SUBCOMMANDS = frozenset({"log", "diff", "show", "rev-parse", "status", "ls-files"})

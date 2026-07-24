@@ -1,4 +1,5 @@
 """ParserRegistry — internal registry for all framework parsers."""
+
 from __future__ import annotations
 
 import os
@@ -19,7 +20,7 @@ class ParserRegistry:
         """Register a parser class and optional framework-name aliases."""
         cls._parsers.append(parser)
         cls._frameworks[parser.framework] = parser
-        for alias in (aliases or []):
+        for alias in aliases or []:
             cls._frameworks[alias.lower()] = parser
 
     @classmethod

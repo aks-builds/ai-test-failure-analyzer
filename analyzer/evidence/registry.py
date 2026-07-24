@@ -1,6 +1,9 @@
 """EvidenceRegistry — discovers and runs all registered collectors."""
+
 from __future__ import annotations
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from pathlib import Path
 
 from .bundle import EvidenceBundle

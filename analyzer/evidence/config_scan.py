@@ -74,11 +74,13 @@ def scan_config(workspace: Path) -> dict[str, Any]:
             continue
         if name.startswith(".env"):
             content = _redact_env(content)
-        found.append({
-            "path": name,
-            "size_bytes": path.stat().st_size,
-            "excerpt": content,
-        })
+        found.append(
+            {
+                "path": name,
+                "size_bytes": path.stat().st_size,
+                "excerpt": content,
+            }
+        )
 
     return {
         "available": bool(found),

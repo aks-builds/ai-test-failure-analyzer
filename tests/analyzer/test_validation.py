@@ -25,6 +25,7 @@ def combined(r: subprocess.CompletedProcess) -> str:
 
 # ── 1. Invalid --format ───────────────────────────────────────────────────────
 
+
 def test_invalid_format():
     r = run_cli("--results", FIXTURE, "--format", "xml", "--non-interactive")
     assert r.returncode == 2
@@ -33,6 +34,7 @@ def test_invalid_format():
 
 
 # ── 2. Invalid --mode ─────────────────────────────────────────────────────────
+
 
 def test_invalid_mode():
     r = run_cli("--results", FIXTURE, "--mode", "cloud", "--non-interactive")
@@ -43,10 +45,13 @@ def test_invalid_mode():
 
 # ── 3. Invalid --workspace (non-existent path) ────────────────────────────────
 
+
 def test_invalid_workspace():
     r = run_cli(
-        "--results", FIXTURE,
-        "--workspace", "/no/such/directory/exists",
+        "--results",
+        FIXTURE,
+        "--workspace",
+        "/no/such/directory/exists",
         "--non-interactive",
     )
     assert r.returncode == 2
@@ -56,10 +61,13 @@ def test_invalid_workspace():
 
 # ── 4. Invalid --out (parent directory missing) ───────────────────────────────
 
+
 def test_invalid_out_parent():
     r = run_cli(
-        "--results", FIXTURE,
-        "--out", "/no/such/dir/report.md",
+        "--results",
+        FIXTURE,
+        "--out",
+        "/no/such/dir/report.md",
         "--non-interactive",
     )
     assert r.returncode == 2
@@ -69,10 +77,13 @@ def test_invalid_out_parent():
 
 # ── 5. Invalid --repo format (no slash) ───────────────────────────────────────
 
+
 def test_invalid_repo_no_slash():
     r = run_cli(
-        "--results", FIXTURE,
-        "--repo", "justreponame",
+        "--results",
+        FIXTURE,
+        "--repo",
+        "justreponame",
         "--non-interactive",
     )
     assert r.returncode == 2
@@ -82,10 +93,13 @@ def test_invalid_repo_no_slash():
 
 # ── 6. Invalid --repo format (too many slashes) ───────────────────────────────
 
+
 def test_invalid_repo_too_many_slashes():
     r = run_cli(
-        "--results", FIXTURE,
-        "--repo", "org/repo/extra",
+        "--results",
+        FIXTURE,
+        "--repo",
+        "org/repo/extra",
         "--non-interactive",
     )
     assert r.returncode == 2
@@ -95,10 +109,13 @@ def test_invalid_repo_too_many_slashes():
 
 # ── 7. Invalid --framework ────────────────────────────────────────────────────
 
+
 def test_invalid_framework():
     r = run_cli(
-        "--results", FIXTURE,
-        "--framework", "mytest",
+        "--results",
+        FIXTURE,
+        "--framework",
+        "mytest",
         "--non-interactive",
     )
     assert r.returncode == 2

@@ -5,10 +5,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from .base import NormalizedFailure, Parser
 from .allure_json import AllureJsonParser
 from .artillery_json import ArtilleryJsonParser
 from .ava_json import AvaJsonParser
+from .base import NormalizedFailure, Parser
 from .catch2_xml import Catch2XmlParser
 from .ctrf_json import CTRFJsonParser
 from .cucumber_json import CucumberJsonParser
@@ -28,8 +28,8 @@ from .pact_json import PactJsonParser
 from .phpunit_xml import PHPUnitXmlParser
 from .playwright_json import PlaywrightJsonParser
 from .pytest_junit import PytestJUnitParser
-from .rspec_json import RSpecJsonParser
 from .robot_xml import RobotXmlParser
+from .rspec_json import RSpecJsonParser
 from .sarif_json import SARIFJsonParser
 from .tap_parser import TapParser
 from .testng_xml import TestNGXmlParser
@@ -165,46 +165,53 @@ def parse(path: Path, framework: str = "auto") -> tuple[str, list[NormalizedFail
     return cls.framework, cls.parse(path)
 
 
-from .registry import ParserRegistry
+from .registry import ParserRegistry  # noqa: E402
 
 # Register all parsers in detection-priority order (most specific first).
 # CTRF/SARIF/Allure registered first — most specific fingerprints.
 # Vitest must precede Jest — "vitestVersion" key distinguishes them.
 # MSTest registered just before JUnit fallback.
-ParserRegistry.register(CTRFJsonParser,     aliases=["ctrf"])
-ParserRegistry.register(SARIFJsonParser,    aliases=["sarif"])
-ParserRegistry.register(AllureJsonParser,   aliases=["allure"])
+ParserRegistry.register(CTRFJsonParser, aliases=["ctrf"])
+ParserRegistry.register(SARIFJsonParser, aliases=["sarif"])
+ParserRegistry.register(AllureJsonParser, aliases=["allure"])
 ParserRegistry.register(PlaywrightJsonParser)
-ParserRegistry.register(NewmanJsonParser,   aliases=["newman"])
-ParserRegistry.register(K6JsonParser,       aliases=["k6"])
+ParserRegistry.register(NewmanJsonParser, aliases=["newman"])
+ParserRegistry.register(K6JsonParser, aliases=["k6"])
 ParserRegistry.register(ArtilleryJsonParser, aliases=["artillery"])
-ParserRegistry.register(GatlingLogParser,    aliases=["gatling"])
-ParserRegistry.register(PactJsonParser,      aliases=["pact"])
-ParserRegistry.register(VitestJsonParser,   aliases=["vitest"])
-ParserRegistry.register(WdioJsonParser,     aliases=["wdio", "webdriverio"])
-ParserRegistry.register(DetoxJsonParser,    aliases=["detox"])
-ParserRegistry.register(MochaJsonParser,    aliases=["mocha"])
-ParserRegistry.register(JestJsonParser,     aliases=["jest"])
-ParserRegistry.register(CypressJsonParser,  aliases=["cypress"])
-ParserRegistry.register(RSpecJsonParser,    aliases=["rspec"])
-ParserRegistry.register(GoTestJsonParser,   aliases=["go", "gotest"])
-ParserRegistry.register(PHPUnitXmlParser,   aliases=["phpunit"])
-ParserRegistry.register(NUnitXmlParser,     aliases=["nunit"])
-ParserRegistry.register(XUnitXmlParser,     aliases=["xunit"])
-ParserRegistry.register(RobotXmlParser,     aliases=["robot", "robotframework"])
-ParserRegistry.register(MSTestXmlParser,    aliases=["mstest"])
-ParserRegistry.register(PytestJUnitParser,  aliases=["pytest"])
-ParserRegistry.register(CucumberJsonParser,  aliases=["cucumber"])
-ParserRegistry.register(AvaJsonParser,       aliases=["ava"])
-ParserRegistry.register(TapParser,           aliases=["tap"])
-ParserRegistry.register(TestNGXmlParser,     aliases=["testng"])
-ParserRegistry.register(Catch2XmlParser,     aliases=["catch2"])
+ParserRegistry.register(GatlingLogParser, aliases=["gatling"])
+ParserRegistry.register(PactJsonParser, aliases=["pact"])
+ParserRegistry.register(VitestJsonParser, aliases=["vitest"])
+ParserRegistry.register(WdioJsonParser, aliases=["wdio", "webdriverio"])
+ParserRegistry.register(DetoxJsonParser, aliases=["detox"])
+ParserRegistry.register(MochaJsonParser, aliases=["mocha"])
+ParserRegistry.register(JestJsonParser, aliases=["jest"])
+ParserRegistry.register(CypressJsonParser, aliases=["cypress"])
+ParserRegistry.register(RSpecJsonParser, aliases=["rspec"])
+ParserRegistry.register(GoTestJsonParser, aliases=["go", "gotest"])
+ParserRegistry.register(PHPUnitXmlParser, aliases=["phpunit"])
+ParserRegistry.register(NUnitXmlParser, aliases=["nunit"])
+ParserRegistry.register(XUnitXmlParser, aliases=["xunit"])
+ParserRegistry.register(RobotXmlParser, aliases=["robot", "robotframework"])
+ParserRegistry.register(MSTestXmlParser, aliases=["mstest"])
+ParserRegistry.register(PytestJUnitParser, aliases=["pytest"])
+ParserRegistry.register(CucumberJsonParser, aliases=["cucumber"])
+ParserRegistry.register(AvaJsonParser, aliases=["ava"])
+ParserRegistry.register(TapParser, aliases=["tap"])
+ParserRegistry.register(TestNGXmlParser, aliases=["testng"])
+ParserRegistry.register(Catch2XmlParser, aliases=["catch2"])
 ParserRegistry.register(GoogleTestXmlParser, aliases=["googletest", "gtest"])
-ParserRegistry.register(JUnitXmlParser,     aliases=["junit", "rest-assured", "karate", "insomnia"])
+ParserRegistry.register(JUnitXmlParser, aliases=["junit", "rest-assured", "karate", "insomnia"])
 
 __all__ = [
-    "NormalizedFailure", "Parser",
-    "PARSERS", "FRAMEWORKS", "detect", "parse",
+    "NormalizedFailure",
+    "Parser",
+    "PARSERS",
+    "FRAMEWORKS",
+    "detect",
+    "parse",
     "ParserRegistry",
-    "CTRFJsonParser", "SARIFJsonParser", "AllureJsonParser", "MSTestXmlParser",
+    "CTRFJsonParser",
+    "SARIFJsonParser",
+    "AllureJsonParser",
+    "MSTestXmlParser",
 ]

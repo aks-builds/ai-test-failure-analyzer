@@ -11,9 +11,6 @@ Subcommands:
 
 from __future__ import annotations
 
-import sys
-from typing import Optional
-
 import typer
 
 from . import __version__
@@ -41,18 +38,26 @@ def root(
 
 @app.command(name="analyze")
 def cmd_analyze(
-    results: str = typer.Option("test-results/results.json", "--results", "-r", help="Path to test results file"),
-    workspace: Optional[str] = typer.Option(None, "--workspace", "-w", help="Workspace root (defaults to CWD)"),
-    framework: str = typer.Option("auto", "--framework", "-f", help="auto|playwright|pytest|jest|vitest|cypress|webdriverio|junit"),
+    results: str = typer.Option(
+        "test-results/results.json", "--results", "-r", help="Path to test results file"
+    ),
+    workspace: str | None = typer.Option(None, "--workspace", "-w", help="Workspace root (defaults to CWD)"),
+    framework: str = typer.Option(
+        "auto", "--framework", "-f", help="auto|playwright|pytest|jest|vitest|cypress|webdriverio|junit"
+    ),
     mode: str = typer.Option("auto", "--mode", "-m", help="auto|api-only (force API_ONLY mode)"),
     non_interactive: bool = typer.Option(False, "--non-interactive", help="Disable clarifying questions"),
     create_issue: bool = typer.Option(False, "--create-issue", help="Create GitHub issue for top hypothesis"),
-    repo: Optional[str] = typer.Option(None, "--repo", help="owner/repo for issue creation"),
-    out: Optional[str] = typer.Option(None, "--out", "-o", help="Write Markdown report to this path"),
+    repo: str | None = typer.Option(None, "--repo", help="owner/repo for issue creation"),
+    out: str | None = typer.Option(None, "--out", "-o", help="Write Markdown report to this path"),
     format: str = typer.Option("markdown", "--format", help="markdown|json|ctrf"),
     no_cache: bool = typer.Option(False, "--no-cache", help="Skip reading and writing the analysis cache"),
-    enrich: bool = typer.Option(False, "--enrich", help="Send top hypothesis to configured LLM for natural-language explanation "
-                                "(requires ATFA_LLM_KEY or OPENAI_API_KEY)"),
+    enrich: bool = typer.Option(
+        False,
+        "--enrich",
+        help="Send top hypothesis to configured LLM for natural-language explanation "
+        "(requires ATFA_LLM_KEY or OPENAI_API_KEY)",
+    ),
 ) -> None:
     """Run the full ten-phase analysis (default subcommand)."""
     from .ui.cli import run
@@ -75,17 +80,24 @@ def cmd_analyze(
 
 @app.command(name="watch")
 def cmd_watch(
-    results: str = typer.Option("test-results/results.json", "--results", "-r", help="Path to test results file"),
-    workspace: Optional[str] = typer.Option(None, "--workspace", "-w", help="Workspace root (defaults to CWD)"),
-    framework: str = typer.Option("auto", "--framework", "-f", help="auto|playwright|pytest|jest|vitest|cypress|webdriverio|junit"),
+    results: str = typer.Option(
+        "test-results/results.json", "--results", "-r", help="Path to test results file"
+    ),
+    workspace: str | None = typer.Option(None, "--workspace", "-w", help="Workspace root (defaults to CWD)"),
+    framework: str = typer.Option(
+        "auto", "--framework", "-f", help="auto|playwright|pytest|jest|vitest|cypress|webdriverio|junit"
+    ),
     mode: str = typer.Option("auto", "--mode", "-m", help="auto|api-only (force API_ONLY mode)"),
-    non_interactive: bool = typer.Option(True, "--non-interactive/--interactive", help="Disable clarifying questions"),
-    out: Optional[str] = typer.Option(None, "--out", "-o", help="Write Markdown report to this path"),
+    non_interactive: bool = typer.Option(
+        True, "--non-interactive/--interactive", help="Disable clarifying questions"
+    ),
+    out: str | None = typer.Option(None, "--out", "-o", help="Write Markdown report to this path"),
     format: str = typer.Option("markdown", "--format", help="markdown|json|ctrf"),
 ) -> None:
     """Watch results file and re-analyze on every change (2s polling, Ctrl-C to stop)."""
     import os as _os
     import time as _time
+
     from .ui.cli import run as _run
 
     results_path = results
@@ -122,6 +134,7 @@ def cmd_watch(
 def cmd_serve_stdio() -> None:
     """Run the MCP server over stdio (for Claude Code, Cursor, etc.)."""
     from .server import run_stdio
+
     run_stdio()
 
 
@@ -132,6 +145,7 @@ def cmd_serve_http(
 ) -> None:
     """Run the MCP server over streamable-http (for OpenAI/Gemini/web clients)."""
     from .server import run_http
+
     run_http(host=host, port=port)
 
 
@@ -142,6 +156,7 @@ def cmd_tui(
 ) -> None:
     """Launch the Textual TUI."""
     from .ui.tui import run as run_tui
+
     run_tui(results_path=results, framework=framework)
 
 
@@ -153,6 +168,7 @@ def cmd_web(
 ) -> None:
     """Launch the FastAPI web dashboard."""
     from .ui.web.app import run as run_web
+
     run_web(host=host, port=port, open_browser=open_browser)
 
 
@@ -161,6 +177,7 @@ def cmd_info() -> None:
     """Show server / framework info."""
     from . import __version__
     from .parsers import FRAMEWORKS
+
     fw_list = ", ".join(sorted(FRAMEWORKS.keys()))
     typer.echo(f"ai-test-failure-analyzer {__version__}")
     typer.echo(f"Supported frameworks ({len(FRAMEWORKS)}): {fw_list}")

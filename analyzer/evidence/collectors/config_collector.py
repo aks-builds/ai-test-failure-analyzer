@@ -1,12 +1,14 @@
 """ConfigCollector — wraps the existing config_scan module."""
+
 from __future__ import annotations
+
 import glob
 from pathlib import Path
 
 from ..bundle import EvidenceBundle
 from ..collector import EvidenceCollector
-from ..graph import EvidenceNode
 from ..config_scan import scan_config
+from ..graph import EvidenceNode
 
 _CONFIG_GLOBS = [
     ".env",

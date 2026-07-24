@@ -1,14 +1,18 @@
 """TestNG XML reporter parser."""
+
 from __future__ import annotations
+
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 
 class TestNGXmlParser(Parser):
     """Parses TestNG XML reports (testng-results.xml).
     Sniff: root element is <testng-results>."""
+
     framework = "testng"
 
     @classmethod
@@ -62,27 +66,31 @@ class TestNGXmlParser(Parser):
                         file_path = class_name.replace(".", "/") + ".java"
                         line = None
                         if error_stack:
-                            line_m = re.search(rf"{re.escape(class_name.split('.')[-1])}\.java:(\d+)", error_stack)
+                            line_m = re.search(
+                                rf"{re.escape(class_name.split('.')[-1])}\.java:(\d+)", error_stack
+                            )
                             if line_m:
                                 line = int(line_m.group(1))
 
                         expected, actual = parse_assertion(error_msg, error_stack)
                         http = parse_http(name, error_msg, error_stack)
                         title = f"{class_name.split('.')[-1]}.{name}"
-                        results.append(NormalizedFailure(
-                            id=make_failure_id("testng", suite_name, title, file_path),
-                            framework="testng",
-                            suite=suite_name,
-                            title=title,
-                            file=file_path,
-                            line=line,
-                            duration_ms=duration_ms,
-                            status=status,
-                            error_message=error_msg,
-                            error_stack=error_stack,
-                            expected=expected,
-                            actual=actual,
-                            http=http,
-                            raw={"class": class_name, "method": name, "test": test_name},
-                        ))
+                        results.append(
+                            NormalizedFailure(
+                                id=make_failure_id("testng", suite_name, title, file_path),
+                                framework="testng",
+                                suite=suite_name,
+                                title=title,
+                                file=file_path,
+                                line=line,
+                                duration_ms=duration_ms,
+                                status=status,
+                                error_message=error_msg,
+                                error_stack=error_stack,
+                                expected=expected,
+                                actual=actual,
+                                http=http,
+                                raw={"class": class_name, "method": name, "test": test_name},
+                            )
+                        )
         return results

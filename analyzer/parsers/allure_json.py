@@ -1,13 +1,17 @@
 """Allure results JSON parser (single-result file format)."""
+
 from __future__ import annotations
+
 import json
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 
 class AllureJsonParser(Parser):
     """Parses a single Allure result JSON file.
     Sniff: 'uuid' + 'testCaseId' + 'labels' keys at top level."""
+
     framework = "allure"
 
     @classmethod
@@ -23,8 +27,10 @@ class AllureJsonParser(Parser):
         results: list[NormalizedFailure] = []
         for item in items:
             raw_status = item.get("status", "unknown")
-            status = "failed" if raw_status in ("failed", "broken") else (
-                "skipped" if raw_status == "skipped" else "passed"
+            status = (
+                "failed"
+                if raw_status in ("failed", "broken")
+                else ("skipped" if raw_status == "skipped" else "passed")
             )
             title = item.get("name") or item.get("fullName", "")
             suite = next(
@@ -38,19 +44,21 @@ class AllureJsonParser(Parser):
             http = parse_http(title, error_msg, error_stack)
             start = item.get("start", 0)
             stop = item.get("stop", start)
-            results.append(NormalizedFailure(
-                id=item.get("uuid") or make_failure_id("allure", suite, title, suite),
-                framework="allure",
-                suite=suite,
-                title=title,
-                file=suite,
-                duration_ms=stop - start,
-                status=status,
-                error_message=error_msg,
-                error_stack=error_stack,
-                expected=expected,
-                actual=actual,
-                http=http,
-                raw=item,
-            ))
+            results.append(
+                NormalizedFailure(
+                    id=item.get("uuid") or make_failure_id("allure", suite, title, suite),
+                    framework="allure",
+                    suite=suite,
+                    title=title,
+                    file=suite,
+                    duration_ms=stop - start,
+                    status=status,
+                    error_message=error_msg,
+                    error_stack=error_stack,
+                    expected=expected,
+                    actual=actual,
+                    http=http,
+                    raw=item,
+                )
+            )
         return results

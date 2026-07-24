@@ -1,11 +1,13 @@
 """GitCollector — wraps the existing git_scan module."""
+
 from __future__ import annotations
+
 from pathlib import Path
 
 from ..bundle import EvidenceBundle
 from ..collector import EvidenceCollector
-from ..graph import EvidenceNode
 from ..git_scan import scan_git_history
+from ..graph import EvidenceNode
 
 
 class GitCollector(EvidenceCollector):

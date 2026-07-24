@@ -13,13 +13,15 @@ def _collect_failed_checks(group: dict, suite_name: str, out: list[dict]) -> Non
         fails = check.get("fails", 0)
         if fails > 0:
             total = check.get("passes", 0) + fails
-            out.append({
-                "name": check.get("name", ""),
-                "suite": suite_name or "k6 load test",
-                "error_msg": f"{fails}/{total} runs failed",
-            })
+            out.append(
+                {
+                    "name": check.get("name", ""),
+                    "suite": suite_name or "k6 load test",
+                    "error_msg": f"{fails}/{total} runs failed",
+                }
+            )
     groups = group.get("groups") or {}
-    for sub in (groups.values() if isinstance(groups, dict) else groups):
+    for sub in groups.values() if isinstance(groups, dict) else groups:
         _collect_failed_checks(sub, sub.get("name", suite_name), out)
 
 
