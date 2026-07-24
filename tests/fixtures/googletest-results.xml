@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="3" failures="1" disabled="0" errors="0" time="0.045" name="AllTests">
+  <testsuite name="CalculatorTest" tests="2" failures="1" disabled="0" errors="0" time="0.030">
+    <testcase name="AddPositive" classname="CalculatorTest" time="0.010">
+    </testcase>
+    <testcase name="DivideByZero" classname="CalculatorTest" time="0.020" file="tests/calculator_test.cpp" line="25">
+      <failure message="Expected equality of these values: divide(10, 0) Which is: inf 0" type="">tests/calculator_test.cpp:27
+Value of: divide(10, 0)
+  Actual: inf
+Expected: 0
+ASSERT_EQ(divide(10, 0), 0) failed at tests/calculator_test.cpp:27</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="StringTest" tests="1" failures="0" disabled="0" errors="0" time="0.015">
+    <testcase name="ConcatWorks" classname="StringTest" time="0.015">
+    </testcase>
+  </testsuite>
+</testsuites>

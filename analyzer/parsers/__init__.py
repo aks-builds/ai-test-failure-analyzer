@@ -8,11 +8,15 @@ from pathlib import Path
 from .base import NormalizedFailure, Parser
 from .allure_json import AllureJsonParser
 from .artillery_json import ArtilleryJsonParser
+from .ava_json import AvaJsonParser
+from .catch2_xml import Catch2XmlParser
 from .ctrf_json import CTRFJsonParser
+from .cucumber_json import CucumberJsonParser
 from .cypress_json import CypressJsonParser
 from .detox_json import DetoxJsonParser
 from .gatling_log import GatlingLogParser
 from .go_test_json import GoTestJsonParser
+from .googletest_xml import GoogleTestXmlParser
 from .jest_json import JestJsonParser
 from .junit_generic import JUnitXmlParser
 from .k6_json import K6JsonParser
@@ -27,6 +31,8 @@ from .pytest_junit import PytestJUnitParser
 from .rspec_json import RSpecJsonParser
 from .robot_xml import RobotXmlParser
 from .sarif_json import SARIFJsonParser
+from .tap_parser import TapParser
+from .testng_xml import TestNGXmlParser
 from .vitest_json import VitestJsonParser
 from .wdio_json import WdioJsonParser
 from .xunit_xml import XUnitXmlParser
@@ -56,6 +62,12 @@ PARSERS: list[type[Parser]] = [
     CypressJsonParser,
     RSpecJsonParser,
     GoTestJsonParser,
+    CucumberJsonParser,
+    AvaJsonParser,
+    TapParser,
+    TestNGXmlParser,
+    Catch2XmlParser,
+    GoogleTestXmlParser,
     PHPUnitXmlParser,
     NUnitXmlParser,
     XUnitXmlParser,
@@ -96,6 +108,13 @@ FRAMEWORKS: dict[str, type[Parser]] = {
     "rest-assured": JUnitXmlParser,
     "karate": JUnitXmlParser,
     "insomnia": JUnitXmlParser,
+    "cucumber": CucumberJsonParser,
+    "tap": TapParser,
+    "testng": TestNGXmlParser,
+    "catch2": Catch2XmlParser,
+    "googletest": GoogleTestXmlParser,
+    "gtest": GoogleTestXmlParser,
+    "ava": AvaJsonParser,
 }
 
 
@@ -175,6 +194,12 @@ ParserRegistry.register(XUnitXmlParser,     aliases=["xunit"])
 ParserRegistry.register(RobotXmlParser,     aliases=["robot", "robotframework"])
 ParserRegistry.register(MSTestXmlParser,    aliases=["mstest"])
 ParserRegistry.register(PytestJUnitParser,  aliases=["pytest"])
+ParserRegistry.register(CucumberJsonParser,  aliases=["cucumber"])
+ParserRegistry.register(AvaJsonParser,       aliases=["ava"])
+ParserRegistry.register(TapParser,           aliases=["tap"])
+ParserRegistry.register(TestNGXmlParser,     aliases=["testng"])
+ParserRegistry.register(Catch2XmlParser,     aliases=["catch2"])
+ParserRegistry.register(GoogleTestXmlParser, aliases=["googletest", "gtest"])
 ParserRegistry.register(JUnitXmlParser,     aliases=["junit", "rest-assured", "karate", "insomnia"])
 
 __all__ = [

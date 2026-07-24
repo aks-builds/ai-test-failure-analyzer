@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testng-results skipped="1" failed="1" total="3" passed="1">
+  <suite name="Login Suite" duration-ms="4523">
+    <test name="Login Tests">
+      <class name="com.example.tests.LoginTest">
+        <test-method name="setUp" status="PASS" duration-ms="120" is-config="true"/>
+        <test-method name="testValidLogin" status="PASS" duration-ms="1523">
+        </test-method>
+        <test-method name="testInvalidPassword" status="FAIL" duration-ms="2100">
+          <exception class="java.lang.AssertionError">
+            <message><![CDATA[expected [Invalid credentials] but found [Welcome back]]]></message>
+            <full-stacktrace><![CDATA[java.lang.AssertionError: expected [Invalid credentials] but found [Welcome back]
+	at org.testng.Assert.fail(Assert.java:96)
+	at org.testng.Assert.assertEqualsImpl(Assert.java:224)
+	at com.example.tests.LoginTest.testInvalidPassword(LoginTest.java:45)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)]]></full-stacktrace>
+          </exception>
+        </test-method>
+        <test-method name="testLockedAccount" status="SKIP" duration-ms="50">
+        </test-method>
+      </class>
+    </test>
+  </suite>
+</testng-results>

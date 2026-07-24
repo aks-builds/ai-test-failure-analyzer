@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Catch2TestRun name="MathTests" rng-seed="62831">
+  <TestCase name="Addition works" filename="tests/math_test.cpp" line="12" tags="[math]">
+    <Expression success="true" type="REQUIRE" filename="tests/math_test.cpp" line="13">
+      <Original>add(2, 3) == 5</Original>
+      <Expanded>5 == 5</Expanded>
+    </Expression>
+    <OverallResult success="true" durationInSeconds="0.001"/>
+  </TestCase>
+  <TestCase name="Division by zero throws" filename="tests/math_test.cpp" line="18" tags="[math][exception]">
+    <Expression success="false" type="REQUIRE" filename="tests/math_test.cpp" line="19">
+      <Original>divide(10, 0) == 0</Original>
+      <Expanded>Inf == 0</Expanded>
+    </Expression>
+    <OverallResult success="false" durationInSeconds="0.002"/>
+  </TestCase>
+  <TestCase name="String concatenation" filename="tests/string_test.cpp" line="5" tags="[string]">
+    <Expression success="true" type="REQUIRE" filename="tests/string_test.cpp" line="6">
+      <Original>concat("hello", " world") == "hello world"</Original>
+      <Expanded>"hello world" == "hello world"</Expanded>
+    </Expression>
+    <OverallResult success="true" durationInSeconds="0.0005"/>
+  </TestCase>
+</Catch2TestRun>
