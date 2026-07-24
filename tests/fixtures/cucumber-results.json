@@ -1,0 +1,82 @@
+[
+  {
+    "uri": "features/login.feature",
+    "name": "User Login",
+    "keyword": "Feature",
+    "elements": [
+      {
+        "type": "scenario",
+        "name": "Successful login with valid credentials",
+        "line": 4,
+        "steps": [
+          {
+            "keyword": "Given ",
+            "name": "the user is on the login page",
+            "result": { "status": "passed", "duration": 1200000000 }
+          },
+          {
+            "keyword": "When ",
+            "name": "they enter valid credentials",
+            "result": { "status": "passed", "duration": 800000000 }
+          },
+          {
+            "keyword": "Then ",
+            "name": "they should see the dashboard",
+            "result": { "status": "passed", "duration": 500000000 }
+          }
+        ]
+      },
+      {
+        "type": "scenario",
+        "name": "Login fails with wrong password",
+        "line": 10,
+        "steps": [
+          {
+            "keyword": "Given ",
+            "name": "the user is on the login page",
+            "result": { "status": "passed", "duration": 1100000000 }
+          },
+          {
+            "keyword": "When ",
+            "name": "they enter an incorrect password",
+            "result": { "status": "passed", "duration": 700000000 }
+          },
+          {
+            "keyword": "Then ",
+            "name": "they should see an error message",
+            "result": {
+              "status": "failed",
+              "duration": 300000000,
+              "error_message": "AssertionError: expected 'Welcome' to include 'Invalid credentials'\n    at Context.<anonymous> (steps/login.js:24:10)"
+            }
+          }
+        ]
+      },
+      {
+        "type": "scenario",
+        "name": "Login with unregistered email",
+        "line": 16,
+        "steps": [
+          {
+            "keyword": "Given ",
+            "name": "the user is on the login page",
+            "result": { "status": "passed", "duration": 1000000000 }
+          },
+          {
+            "keyword": "When ",
+            "name": "they enter an unregistered email",
+            "result": {
+              "status": "undefined",
+              "duration": 0
+            }
+          },
+          {
+            "keyword": "Then ",
+            "name": "they should see account not found",
+            "result": { "status": "skipped", "duration": 0 }
+          }
+        ]
+      }
+    ]
+  }
+]

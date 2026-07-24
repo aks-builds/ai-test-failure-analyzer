@@ -1,0 +1,16 @@
+TAP version 13
+1..5
+ok 1 - should add two numbers
+not ok 2 - should handle negative numbers
+  ---
+  operator: equal
+  expected: -1
+  actual: 1
+  at: Test.<anonymous> (test/math.js:12:5)
+  ...
+ok 3 - should multiply correctly
+not ok 4 - should divide by zero safely
+  # Expected: Infinity
+  # Actual: NaN
+  # at test/math.js:28:3
+ok 5 - should handle strings # SKIP not implemented yet

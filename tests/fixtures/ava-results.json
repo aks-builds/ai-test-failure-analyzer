@@ -1,0 +1,33 @@
+[
+  {
+    "type": "test",
+    "title": "should add numbers",
+    "ok": true,
+    "skip": false,
+    "todo": false,
+    "file": "test/math.js",
+    "duration": 15
+  },
+  {
+    "type": "test",
+    "title": "should handle async operations",
+    "ok": false,
+    "skip": false,
+    "todo": false,
+    "file": "test/async.js",
+    "duration": 2500,
+    "error": {
+      "message": "Promise rejected: Connection timeout after 2000ms",
+      "stack": "Error: Connection timeout after 2000ms\n    at Timeout._onTimeout (test/async.js:15:11)"
+    }
+  },
+  {
+    "type": "test",
+    "title": "should validate schema",
+    "ok": true,
+    "skip": true,
+    "todo": false,
+    "file": "test/schema.js",
+    "duration": 0
+  }
+]
