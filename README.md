@@ -6,9 +6,10 @@
 
 **Root cause in seconds. Evidence, not intuition.**
 
-Feed it a **real** test result file from any of **24 supported frameworks** — Playwright, Jest,
+Feed it a **real** test result file from any of **30 supported frameworks** — Playwright, Jest,
 Cypress, Newman, k6, JUnit, pytest, Vitest, WDIO, Mocha, Detox, Go test, RSpec, PHPUnit,
-NUnit, xUnit, Robot Framework, Allure, CTRF, SARIF, MSTest, Artillery, Gatling, Pact —
+NUnit, xUnit, Robot Framework, Allure, CTRF, SARIF, MSTest, Artillery, Gatling, Pact,
+Cucumber, TestNG, Catch2, GoogleTest, TAP, Ava —
 and it traces back through your **real** git history, application logs, and config
 to surface the **actual** root cause, with a cited evidence chain and `file:line` precision.
 No guesses. No fixture noise. No repeating the obvious.
@@ -70,10 +71,11 @@ This tool does it automatically in seconds:
 
 ## Supported frameworks
 
-24 frameworks across all major ecosystems:
+30 frameworks across all major ecosystems:
 
 | Framework | Format | Command |
 |---|---|---|
+| **JavaScript / TypeScript** | | |
 | Playwright | JSON reporter | `playwright test --reporter=json` |
 | Jest | JSON | `jest --json --outputFile=results.json` |
 | Vitest | JSON | `vitest run --reporter=json` |
@@ -81,23 +83,38 @@ This tool does it automatically in seconds:
 | WebdriverIO | JSON | `wdio run wdio.conf.js` |
 | Mocha | JSON | `mocha --reporter json` |
 | Detox | JSON | `detox test --reporter json` |
+| Ava | JSON / TAP | `ava --tap \| tap-json` |
+| **Python** | | |
 | pytest | JUnit XML | `pytest --junit-xml=results.xml` |
+| **API / Performance** | | |
 | Newman (Postman) | JSON | `newman run col.json --reporters json --reporter-json-export results.json` |
 | k6 | Summary JSON | `k6 run --summary-export=results.json script.js` |
-| Go test | JSON | `go test ./... -json > results.json` |
+| Artillery | JSON | `artillery run --output results.json` |
+| Gatling | TSV log | standard Gatling simulation log |
+| Pact | JSON | standard Pact verification output |
+| **JVM** | | |
+| TestNG | XML | `testng-results.xml` |
+| Any JUnit-compatible | XML | Karate, REST Assured, Insomnia CLI |
+| **Ruby** | | |
 | RSpec | JSON | `rspec --format json --out results.json` |
+| Cucumber | JSON | `cucumber --format json --out results.json` |
+| **Go** | | |
+| Go test | JSON | `go test ./... -json > results.json` |
+| **C / C++** | | |
+| Catch2 | XML | `test_runner -r xml -o results.xml` |
+| GoogleTest | XML | `test_runner --gtest_output=xml:results.xml` |
+| **PHP** | | |
 | PHPUnit | XML | `phpunit --log-junit results.xml` |
+| **.NET** | | |
 | NUnit | XML | standard NUnit output |
 | xUnit | XML | standard xUnit output |
 | MSTest | TRX XML | standard MSTest output |
+| **Other** | | |
 | Robot Framework | XML | `robot --output output.xml` |
-| Artillery | JSON | `artillery run --output results.json` |
-| Gatling | JSON | standard Gatling simulation log |
-| Pact | JSON | standard Pact verification output |
+| TAP (Test Anything Protocol) | text | any TAP-producing runner (node:test, tape, prove) |
 | Allure | JSON | `allure generate` results directory |
 | CTRF | JSON | any CTRF-compliant reporter |
 | SARIF | JSON | any SARIF-compliant scanner |
-| Any JUnit-compatible | XML | TestNG, Karate, REST Assured, Insomnia CLI |
 
 ## Install
 
@@ -246,9 +263,10 @@ See [SECURITY.md](SECURITY.md) for the full threat model.
 
 ```
 analyzer/                   Python package (MCP server + CLI + analysis)
-  parsers/                  24 framework parsers (Playwright, Jest, Vitest, Cypress, WDIO,
-                            Mocha, Detox, pytest, Newman, k6, Go, RSpec, PHPUnit, NUnit,
-                            xUnit, MSTest, Robot Framework, Artillery, Gatling, Pact,
+  parsers/                  30 framework parsers (Playwright, Jest, Vitest, Cypress, WDIO,
+                            Mocha, Detox, Ava, pytest, Newman, k6, Go, RSpec, Cucumber,
+                            PHPUnit, NUnit, xUnit, MSTest, TestNG, Catch2, GoogleTest,
+                            Robot Framework, TAP, Artillery, Gatling, Pact,
                             Allure, CTRF, SARIF, JUnit-compatible)
   evidence/                 Evidence collection (git, logs, config, flaky history)
   intelligence/             Flaky detector, clusterer, enricher
@@ -268,7 +286,7 @@ tests/analyzer/             pytest test suite
 ## Testing
 
 ```bash
-pytest tests/analyzer -q    # Python: parsers, correlator, noise filter, workspace scanner
+pytest tests/ -q            # Python: parsers, correlator, noise filter, workspace scanner
 npm test                    # Node: CLI smoke tests
 ```
 
