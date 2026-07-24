@@ -345,7 +345,7 @@ def analyze(
     import datetime as _dt
     from .evidence.collectors.flaky_history_collector import append_run
     _run_id = _uuid.uuid4().hex[:12]
-    _timestamp = _dt.datetime.utcnow().isoformat()
+    _timestamp = _dt.datetime.now(_dt.timezone.utc).isoformat()
     try:
         append_run(workspace, _run_id, _timestamp, detected_fw, failures)
     except Exception:
