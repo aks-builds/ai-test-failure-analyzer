@@ -81,7 +81,7 @@ def render_ansi_report(
     for i, f in enumerate(failed, 1):
         got = str((f.http or {}).get("status_got") or f.actual or "?")
         exp = str((f.http or {}).get("status_expected") or f.expected or "?")
-        location = f"{f.file}{':'+str(f.line) if f.line else ''}"
+        location = f"{f.file}{':' + str(f.line) if f.line else ''}"
         table.add_row(str(i), f.title, location, got, exp)
     console.print(table)
     console.print()
@@ -107,7 +107,9 @@ def render_ansi_report(
 
         header.append("\nEvidence chain:\n", style="bold")
         for ev in h.evidence_chain:
-            icon = {"test_output": "🎭", "source_code": "📄", "git": "🔀", "logs": "📋", "config": "⚙️"}.get(ev.source, "•")
+            icon = {"test_output": "🎭", "source_code": "📄", "git": "🔀", "logs": "📋", "config": "⚙️"}.get(
+                ev.source, "•"
+            )
             header.append(f"  {icon} ", style="dim")
             header.append(f"{ev.source} ", style="cyan")
             header.append(f"{ev.ref}", style="dim")

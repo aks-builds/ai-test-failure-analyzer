@@ -1,13 +1,17 @@
 """Ava TAP/JSON reporter parser."""
+
 from __future__ import annotations
+
 import json
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion
 
 
 class AvaJsonParser(Parser):
     """Parses Ava --tap output piped through tap-json, or ava's native JSON reporter.
     Sniff: has 'type' field with 'test' value and 'title' field."""
+
     framework = "ava"
 
     @classmethod
@@ -56,18 +60,20 @@ class AvaJsonParser(Parser):
                 error_msg = err
 
             expected, actual = parse_assertion(error_msg, error_stack)
-            results.append(NormalizedFailure(
-                id=make_failure_id("ava", "", title, file_path),
-                framework="ava",
-                suite="",
-                title=title,
-                file=file_path,
-                duration_ms=duration,
-                status=status,
-                error_message=error_msg,
-                error_stack=error_stack,
-                expected=expected,
-                actual=actual,
-                raw=entry,
-            ))
+            results.append(
+                NormalizedFailure(
+                    id=make_failure_id("ava", "", title, file_path),
+                    framework="ava",
+                    suite="",
+                    title=title,
+                    file=file_path,
+                    duration_ms=duration,
+                    status=status,
+                    error_message=error_msg,
+                    error_stack=error_stack,
+                    expected=expected,
+                    actual=actual,
+                    raw=entry,
+                )
+            )
         return results

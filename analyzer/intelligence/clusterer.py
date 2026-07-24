@@ -4,23 +4,30 @@ Replaces the signature-tuple grouping in evidence/correlator.py.
 Research basis: arXiv 2504.16777 — agglomerative clustering on Jaccard distance
 between failure run-sets; silhouette threshold 0.6 for automated grouping.
 """
-from __future__ import annotations
-import warnings
-from analyzer.parsers.base import NormalizedFailure
-from analyzer.evidence.graph import EvidenceGraph
-from ._tfidf import cosine_similarity, build_tfidf
 
-_MERGE_THRESHOLD = 0.5    # distance ≤ this → same cluster
-_MAX_FAILURES = 300        # hard cap to keep O(n²) manageable
+from __future__ import annotations
+
+import warnings
+
+from analyzer.evidence.graph import EvidenceGraph
+from analyzer.parsers.base import NormalizedFailure
+
+from ._tfidf import build_tfidf, cosine_similarity
+
+_MERGE_THRESHOLD = 0.5  # distance ≤ this → same cluster
+_MAX_FAILURES = 300  # hard cap to keep O(n²) manageable
 _SILHOUETTE_THRESHOLD = 0.6  # fall back to singletons if avg silhouette < this
 
 
 def _commit_ids(graph: EvidenceGraph, failure_id: str) -> set[str]:
     """Return the set of commit node IDs linked from a failure via caused_by edges."""
     return {
-        e.dst for e in graph.edges
-        if e.src == failure_id and e.relation == "caused_by"
-           and graph.nodes.get(e.dst) and graph.nodes[e.dst].type == "commit"
+        e.dst
+        for e in graph.edges
+        if e.src == failure_id
+        and e.relation == "caused_by"
+        and graph.nodes.get(e.dst)
+        and graph.nodes[e.dst].type == "commit"
     }
 
 
@@ -98,8 +105,7 @@ def cluster_failures_v2(
     for i in range(n):
         for j in range(i + 1, n):
             sim = cosine_similarity(tfidf_vecs[i], tfidf_vecs[j])
-            key = (min(only_failed[i].id, only_failed[j].id),
-                   max(only_failed[i].id, only_failed[j].id))
+            key = (min(only_failed[i].id, only_failed[j].id), max(only_failed[i].id, only_failed[j].id))
             sim_cache[key] = sim
 
     # Start: each failure is its own cluster
@@ -134,8 +140,7 @@ def cluster_failures_v2(
     if len(cluster_members) > 1:
         # Build an index from failure id pair to distance for quick lookup
         def _point_distance(i: int, j: int) -> float:
-            key = (min(only_failed[i].id, only_failed[j].id),
-                   max(only_failed[i].id, only_failed[j].id))
+            key = (min(only_failed[i].id, only_failed[j].id), max(only_failed[i].id, only_failed[j].id))
             return 1.0 - sim_cache.get(key, 0.0)
 
         # Build a map from point index → cluster index
@@ -174,23 +179,27 @@ def cluster_failures_v2(
     for idx, members in enumerate(cluster_members, start=1):
         cluster_failures = [only_failed[m] for m in members]
         fids = [f.id for f in cluster_failures]
-        shared_commits = list({
-            e.dst for e in graph.edges
-            if e.src in fids and e.relation == "caused_by" and e.dst.startswith("commit:")
-        })
-        endpoints = sorted({
-            (f.http.get("url") or "") for f in cluster_failures
-            if f.http and f.http.get("url")
-        })
-        out.append({
-            "cluster_id": f"C{idx}",
-            "failure_ids": fids,
-            "failure_titles": [f.title for f in cluster_failures],
-            "shared_commits": shared_commits,
-            "shared_risk_flags": [],  # populated by correlator in Phase 4 plan
-            "endpoints": list(filter(None, endpoints)),
-            "size": len(fids),
-        })
+        shared_commits = list(
+            {
+                e.dst
+                for e in graph.edges
+                if e.src in fids and e.relation == "caused_by" and e.dst.startswith("commit:")
+            }
+        )
+        endpoints = sorted(
+            {(f.http.get("url") or "") for f in cluster_failures if f.http and f.http.get("url")}
+        )
+        out.append(
+            {
+                "cluster_id": f"C{idx}",
+                "failure_ids": fids,
+                "failure_titles": [f.title for f in cluster_failures],
+                "shared_commits": shared_commits,
+                "shared_risk_flags": [],  # populated by correlator in Phase 4 plan
+                "endpoints": list(filter(None, endpoints)),
+                "size": len(fids),
+            }
+        )
 
     out.sort(key=lambda c: c["size"], reverse=True)
     return out

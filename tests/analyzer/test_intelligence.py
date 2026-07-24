@@ -1,12 +1,12 @@
 """Tests for the intelligence layer — flaky detection, clustering, scoring."""
-import math
-import pytest
 
 
 # ── TF-IDF utilities ──────────────────────────────────────────────────────────
 
+
 def test_tokenize_splits_words():
     from analyzer.intelligence._tfidf import tokenize
+
     tokens = tokenize("Element not found: #login-button")
     assert "element" in tokens
     assert "found" in tokens
@@ -15,12 +15,14 @@ def test_tokenize_splits_words():
 
 def test_tokenize_empty_returns_empty():
     from analyzer.intelligence._tfidf import tokenize
+
     assert tokenize("") == []
     assert tokenize(None) == []
 
 
 def test_build_tfidf_returns_one_vector_per_doc():
     from analyzer.intelligence._tfidf import build_tfidf
+
     docs = ["timeout error occurred", "element not found timeout"]
     vecs = build_tfidf(docs)
     assert len(vecs) == 2
@@ -30,18 +32,21 @@ def test_build_tfidf_returns_one_vector_per_doc():
 
 def test_build_tfidf_empty_docs():
     from analyzer.intelligence._tfidf import build_tfidf
+
     assert build_tfidf([]) == []
     assert build_tfidf([""]) == [{}]
 
 
 def test_cosine_similarity_identical_vectors():
     from analyzer.intelligence._tfidf import cosine_similarity
+
     v = {"a": 1.0, "b": 2.0}
     assert abs(cosine_similarity(v, v) - 1.0) < 1e-9
 
 
 def test_cosine_similarity_orthogonal_vectors():
     from analyzer.intelligence._tfidf import cosine_similarity
+
     v1 = {"a": 1.0}
     v2 = {"b": 1.0}
     assert cosine_similarity(v1, v2) == 0.0
@@ -49,12 +54,14 @@ def test_cosine_similarity_orthogonal_vectors():
 
 def test_cosine_similarity_empty_vector():
     from analyzer.intelligence._tfidf import cosine_similarity
+
     assert cosine_similarity({}, {"a": 1.0}) == 0.0
     assert cosine_similarity({}, {}) == 0.0
 
 
 def test_similar_error_messages_have_high_cosine_similarity():
     from analyzer.intelligence._tfidf import build_tfidf, cosine_similarity
+
     docs = [
         "Expected status 201 but got 404 for POST /api/users",
         "Expected status 201 but received 404 for POST /api/users/register",
@@ -68,17 +75,24 @@ def test_similar_error_messages_have_high_cosine_similarity():
 
 # ── Flaky detector ────────────────────────────────────────────────────────────
 
+
 def _make_failure(title, error_msg=None, status="failed"):
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
+
     return NormalizedFailure(
         id=make_failure_id("pytest", "suite", title, "test.py"),
-        framework="pytest", suite="suite", title=title, file="test.py",
-        status=status, error_message=error_msg,
+        framework="pytest",
+        suite="suite",
+        title=title,
+        file="test.py",
+        status=status,
+        error_message=error_msg,
     )
 
 
 def test_flaky_detector_returns_same_list():
     from analyzer.intelligence.flaky_detector import detect_flaky
+
     failures = [_make_failure("test_a", "timeout after 5s")]
     result = detect_flaky(failures, history=None)
     assert result is failures  # mutates in-place, returns same object
@@ -86,6 +100,7 @@ def test_flaky_detector_returns_same_list():
 
 def test_flaky_detector_does_not_change_status():
     from analyzer.intelligence.flaky_detector import detect_flaky
+
     failures = [_make_failure("test_a", "timeout after 5s")]
     detect_flaky(failures, history=None)
     assert failures[0].status == "failed"  # status must NOT be changed
@@ -93,12 +108,14 @@ def test_flaky_detector_does_not_change_status():
 
 def test_flaky_detector_empty_input():
     from analyzer.intelligence.flaky_detector import detect_flaky
+
     result = detect_flaky([], history=None)
     assert result == []
 
 
 def test_flaky_detector_timeout_error_scores_id_category():
     from analyzer.intelligence.flaky_detector import detect_flaky
+
     failures = [_make_failure("test_slow", "Timeout: element not found after 30000ms")]
     detect_flaky(failures, history=None)
     assert failures[0].flakiness_category == "ID"
@@ -107,6 +124,7 @@ def test_flaky_detector_timeout_error_scores_id_category():
 
 def test_flaky_detector_network_error_scores_ud_category():
     from analyzer.intelligence.flaky_detector import detect_flaky
+
     failures = [_make_failure("test_api", "ECONNREFUSED 127.0.0.1:3000")]
     detect_flaky(failures, history=None)
     assert failures[0].flakiness_category == "UD"
@@ -114,6 +132,7 @@ def test_flaky_detector_network_error_scores_ud_category():
 
 def test_flaky_detector_similar_errors_no_boost():
     from analyzer.intelligence.flaky_detector import detect_flaky
+
     # Similar error messages across multiple tests indicate shared root cause, NOT flakiness.
     # TF-IDF similarity boost was removed — similar errors should NOT raise flakiness scores.
     isolated = [_make_failure("test_isolated", "Expected status 201 but got 404")]
@@ -133,6 +152,7 @@ def test_flaky_detector_similar_errors_no_boost():
 
 def test_flaky_detector_order_dependent_error_scores_od():
     from analyzer.intelligence.flaky_detector import detect_flaky
+
     failures = [_make_failure("test_setup", "duplicate key constraint in beforeAll setup")]
     detect_flaky(failures, history=None)
     assert failures[0].flakiness_category in ("OD", "OD-Vic")
@@ -141,10 +161,15 @@ def test_flaky_detector_order_dependent_error_scores_od():
 def test_flaky_detector_history_increases_score():
     from analyzer.intelligence.flaky_detector import detect_flaky
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
+
     fid = make_failure_id("pytest", "suite", "test_intermittent", "test.py")
     failure = NormalizedFailure(
-        id=fid, framework="pytest", suite="suite",
-        title="test_intermittent", file="test.py", status="failed",
+        id=fid,
+        framework="pytest",
+        suite="suite",
+        title="test_intermittent",
+        file="test.py",
+        status="failed",
     )
     # History: this test failed in run1 but NOT run2 and run3 (intermittent)
     history = {
@@ -161,12 +186,20 @@ def test_flaky_detector_history_increases_score():
     fid_50 = make_failure_id("pytest", "suite", "test_50pct", "test.py")
     fid_10 = make_failure_id("pytest", "suite", "test_10pct", "test.py")
     failure_50 = NormalizedFailure(
-        id=fid_50, framework="pytest", suite="suite",
-        title="test_50pct", file="test.py", status="failed",
+        id=fid_50,
+        framework="pytest",
+        suite="suite",
+        title="test_50pct",
+        file="test.py",
+        status="failed",
     )
     failure_10 = NormalizedFailure(
-        id=fid_10, framework="pytest", suite="suite",
-        title="test_10pct", file="test.py", status="failed",
+        id=fid_10,
+        framework="pytest",
+        suite="suite",
+        title="test_10pct",
+        file="test.py",
+        status="failed",
     )
     history_50 = {
         "runs": (
@@ -187,6 +220,7 @@ def test_flaky_detector_history_increases_score():
 
 def test_flaky_detector_od_vic_and_od_brit_beat_od():
     from analyzer.intelligence.flaky_detector import detect_flaky
+
     # "setup failed" contains "setup" (OD signal) AND "setup failed" (OD-Vic signal)
     # OD-Vic should win because its matching signal is longer
     failures_vic = [_make_failure("test_setup_fail", "setup failed during initialization")]
@@ -206,16 +240,18 @@ def test_flaky_detector_od_vic_and_od_brit_beat_od():
 
 # ── Clusterer ─────────────────────────────────────────────────────────────────
 
+
 def test_clusterer_groups_shared_commit():
     """Two failures sharing a git commit must end up in the same cluster."""
+    from analyzer.evidence.graph import EvidenceEdge, EvidenceGraph, EvidenceNode
     from analyzer.intelligence.clusterer import cluster_failures_v2
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
-    from analyzer.evidence.graph import EvidenceGraph, EvidenceEdge, EvidenceNode
 
     def _f(title):
         fid = make_failure_id("pytest", "suite", title, "test.py")
-        return NormalizedFailure(id=fid, framework="pytest", suite="suite",
-                                 title=title, file="test.py", status="failed")
+        return NormalizedFailure(
+            id=fid, framework="pytest", suite="suite", title=title, file="test.py", status="failed"
+        )
 
     fa, fb = _f("test_a"), _f("test_b")
     g = EvidenceGraph()
@@ -238,15 +274,22 @@ def test_clusterer_groups_shared_commit():
 
 def test_clusterer_separates_unrelated_failures():
     """Two completely unrelated failures must be in different clusters."""
+    from analyzer.evidence.graph import EvidenceGraph
     from analyzer.intelligence.clusterer import cluster_failures_v2
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
-    from analyzer.evidence.graph import EvidenceGraph
 
     def _f(title, error):
         fid = make_failure_id("pytest", "suite", title, "test.py")
-        return NormalizedFailure(id=fid, framework="pytest", suite="suite",
-                                 title=title, file="test.py", status="failed",
-                                 error_message=error, http={"status_got": None, "status_expected": None, "method": None, "url": None})
+        return NormalizedFailure(
+            id=fid,
+            framework="pytest",
+            suite="suite",
+            title=title,
+            file="test.py",
+            status="failed",
+            error_message=error,
+            http={"status_got": None, "status_expected": None, "method": None, "url": None},
+        )
 
     fa = _f("test_auth", "401 unauthorized token expired")
     fb = _f("test_db", "database connection timeout after 30s")
@@ -256,13 +299,14 @@ def test_clusterer_separates_unrelated_failures():
 
 def test_clusterer_returns_required_keys():
     """Each cluster dict must have cluster_id, failure_ids, size keys."""
+    from analyzer.evidence.graph import EvidenceGraph
     from analyzer.intelligence.clusterer import cluster_failures_v2
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
-    from analyzer.evidence.graph import EvidenceGraph
 
     fid = make_failure_id("pytest", "suite", "test_x", "test.py")
-    f = NormalizedFailure(id=fid, framework="pytest", suite="suite",
-                          title="test_x", file="test.py", status="failed")
+    f = NormalizedFailure(
+        id=fid, framework="pytest", suite="suite", title="test_x", file="test.py", status="failed"
+    )
     clusters = cluster_failures_v2([f], EvidenceGraph())
     assert len(clusters) == 1
     assert "cluster_id" in clusters[0]
@@ -272,21 +316,23 @@ def test_clusterer_returns_required_keys():
 
 
 def test_clusterer_empty_input():
-    from analyzer.intelligence.clusterer import cluster_failures_v2
     from analyzer.evidence.graph import EvidenceGraph
+    from analyzer.intelligence.clusterer import cluster_failures_v2
+
     assert cluster_failures_v2([], EvidenceGraph()) == []
 
 
 # ── Scorer ────────────────────────────────────────────────────────────────────
 
+
 def test_scorer_no_evidence_returns_10():
     """Empty graph: raw=0, no caps bite below 40, score clamps to floor of 10."""
-    from analyzer.intelligence.scorer import score_cluster
     from analyzer.evidence.graph import EvidenceGraph
+    from analyzer.intelligence.scorer import score_cluster
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
+
     fid = make_failure_id("pytest", "s", "t", "f.py")
-    f = NormalizedFailure(id=fid, framework="pytest", suite="s", title="t", file="f.py",
-                          status="failed")
+    f = NormalizedFailure(id=fid, framework="pytest", suite="s", title="t", file="f.py", status="failed")
     score, justification = score_cluster("C1", [fid], EvidenceGraph(), [f])
     # raw_weight=0, corroboration=0, flaky=0, contradiction=0 → raw=0
     # tier1_count==0, no source_types → cap at 40 → min(0,40)=0 → max(10,0)=10
@@ -296,12 +342,12 @@ def test_scorer_no_evidence_returns_10():
 
 def test_scorer_tier1_evidence_returns_70():
     """Two Tier-1 nodes (commit + log_line) each at weight=2.0 must produce score=70."""
+    from analyzer.evidence.graph import EvidenceEdge, EvidenceGraph, EvidenceNode
     from analyzer.intelligence.scorer import score_cluster
-    from analyzer.evidence.graph import EvidenceGraph, EvidenceNode, EvidenceEdge
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
+
     fid = make_failure_id("pytest", "s", "t", "f.py")
-    f = NormalizedFailure(id=fid, framework="pytest", suite="s", title="t", file="f.py",
-                          status="failed")
+    f = NormalizedFailure(id=fid, framework="pytest", suite="s", title="t", file="f.py", status="failed")
     g = EvidenceGraph()
     g.add_node(EvidenceNode(id=fid, type="failure", ref="f.py", weight=0.0, excerpt=""))
     g.add_node(EvidenceNode(id="commit:abc", type="commit", ref="abc", weight=2.0, excerpt="rename"))
@@ -316,12 +362,14 @@ def test_scorer_tier1_evidence_returns_70():
 
 def test_scorer_flaky_penalty_reduces_score_to_60():
     """Flat -10 flaky penalty on the two-Tier-1 setup must give score=60."""
+    from analyzer.evidence.graph import EvidenceEdge, EvidenceGraph, EvidenceNode
     from analyzer.intelligence.scorer import score_cluster
-    from analyzer.evidence.graph import EvidenceGraph, EvidenceNode, EvidenceEdge
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
+
     fid = make_failure_id("pytest", "s", "t", "f.py")
-    f_flaky = NormalizedFailure(id=fid, framework="pytest", suite="s", title="t",
-                                file="f.py", status="failed", flakiness_score=0.7)
+    f_flaky = NormalizedFailure(
+        id=fid, framework="pytest", suite="s", title="t", file="f.py", status="failed", flakiness_score=0.7
+    )
     g = EvidenceGraph()
     g.add_node(EvidenceNode(id=fid, type="failure", ref="f.py", weight=0.0, excerpt=""))
     g.add_node(EvidenceNode(id="commit:abc", type="commit", ref="abc", weight=2.0, excerpt="rename"))
@@ -336,12 +384,12 @@ def test_scorer_flaky_penalty_reduces_score_to_60():
 
 def test_scorer_no_tier1_capped_at_55():
     """Four Tier-2 nodes across 3 source types: raw=75 gets capped to 55 by no-tier1 rule."""
+    from analyzer.evidence.graph import EvidenceEdge, EvidenceGraph, EvidenceNode
     from analyzer.intelligence.scorer import score_cluster
-    from analyzer.evidence.graph import EvidenceGraph, EvidenceNode, EvidenceEdge
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
+
     fid = make_failure_id("pytest", "s", "t", "f.py")
-    f = NormalizedFailure(id=fid, framework="pytest", suite="s", title="t", file="f.py",
-                          status="failed")
+    f = NormalizedFailure(id=fid, framework="pytest", suite="s", title="t", file="f.py", status="failed")
     g = EvidenceGraph()
     g.add_node(EvidenceNode(id=fid, type="failure", ref="f.py", weight=0.0, excerpt=""))
     # 4 Tier-2 nodes (weight=1.0) across 3 distinct source types
@@ -362,12 +410,12 @@ def test_scorer_no_tier1_capped_at_55():
 
 def test_scorer_contradiction_penalty():
     """Cluster linked only to Tier-2 evidence (no Tier-1 linked) fires -15 penalty."""
+    from analyzer.evidence.graph import EvidenceEdge, EvidenceGraph, EvidenceNode
     from analyzer.intelligence.scorer import score_cluster
-    from analyzer.evidence.graph import EvidenceGraph, EvidenceNode, EvidenceEdge
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
+
     fid = make_failure_id("pytest", "s", "t", "f.py")
-    f = NormalizedFailure(id=fid, framework="pytest", suite="s", title="t", file="f.py",
-                          status="failed")
+    f = NormalizedFailure(id=fid, framework="pytest", suite="s", title="t", file="f.py", status="failed")
     g = EvidenceGraph()
     # Tier-2 node linked from the failure (weight=1.0) — but NO Tier-1 node linked
     g.add_node(EvidenceNode(id="src:0", type="source_code", ref="src/api.py", weight=1.0, excerpt=""))
@@ -383,26 +431,28 @@ def test_scorer_contradiction_penalty():
 
 def test_clusterer_silhouette_fallback():
     """4 heterogeneous failures should fall back to 4 singleton clusters (silhouette < 0.6)."""
+    from analyzer.evidence.graph import EvidenceGraph
     from analyzer.intelligence.clusterer import cluster_failures_v2
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
-    from analyzer.evidence.graph import EvidenceGraph
 
     def _f(title, error):
         fid = make_failure_id("pytest", "suite", title, f"{title}.py")
         return NormalizedFailure(
-            id=fid, framework="pytest", suite="suite",
-            title=title, file=f"{title}.py", status="failed",
+            id=fid,
+            framework="pytest",
+            suite="suite",
+            title=title,
+            file=f"{title}.py",
+            status="failed",
             error_message=error,
         )
 
     # Four completely different error types — no shared words, no shared commits
-    fa = _f("test_auth",    "401 unauthorized jwt token expired invalid signature")
-    fb = _f("test_db",      "database connection refused postgresql port 5432 timeout")
-    fc = _f("test_render",  "segmentation fault core dumped memory address 0x0000")
+    fa = _f("test_auth", "401 unauthorized jwt token expired invalid signature")
+    fb = _f("test_db", "database connection refused postgresql port 5432 timeout")
+    fc = _f("test_render", "segmentation fault core dumped memory address 0x0000")
     fd = _f("test_network", "dns lookup failed nxdomain hostname resolution error")
 
     clusters = cluster_failures_v2([fa, fb, fc, fd], EvidenceGraph())
     # Silhouette should be < 0.6 for these heterogeneous failures → fallback to 4 singletons
-    assert len(clusters) == 4, (
-        f"Expected 4 singleton clusters (silhouette fallback), got {len(clusters)}"
-    )
+    assert len(clusters) == 4, f"Expected 4 singleton clusters (silhouette fallback), got {len(clusters)}"

@@ -26,7 +26,12 @@ class PytestJUnitParser(Parser):
                 return False
         s = sample.lstrip()
         # pytest-json-report shape
-        if s.startswith("{") and '"created"' in s and '"tests"' in s and ('"outcome"' in s or '"summary"' in s):
+        if (
+            s.startswith("{")
+            and '"created"' in s
+            and '"tests"' in s
+            and ('"outcome"' in s or '"summary"' in s)
+        ):
             return True
         # pytest JUnit XML — heuristic: the testsuite element has python-like file paths or "pytest" mention
         if s.startswith("<?xml") and ("<testsuite" in s or "<testsuites" in s):
@@ -70,7 +75,9 @@ class PytestJUnitParser(Parser):
 
             call = test.get("call") or test.get("setup") or {}
             err_msg = call.get("longrepr") or test.get("longrepr")
-            err_stack = call.get("crash", {}).get("traceback") if isinstance(call.get("crash"), dict) else None
+            err_stack = (
+                call.get("crash", {}).get("traceback") if isinstance(call.get("crash"), dict) else None
+            )
             if isinstance(err_stack, list):
                 err_stack = "\n".join(str(x) for x in err_stack)
 
@@ -90,7 +97,9 @@ class PytestJUnitParser(Parser):
                     line=call.get("lineno"),
                     duration_ms=duration_ms,
                     status=status,  # type: ignore[arg-type]
-                    error_message=err_msg if isinstance(err_msg, str) else (str(err_msg) if err_msg else None),
+                    error_message=err_msg
+                    if isinstance(err_msg, str)
+                    else (str(err_msg) if err_msg else None),
                     error_stack=err_stack,
                     expected=expected,
                     actual=actual,

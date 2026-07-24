@@ -1,8 +1,11 @@
 """Mocha JSON reporter parser."""
+
 from __future__ import annotations
+
 import json
 import re
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 # Mocha top-level arrays: "passes": [...], "failures": [...], "pending": [...]
@@ -14,6 +17,7 @@ _MOCHA_PENDING_RE = re.compile(r'"pending"\s*:\s*\[')
 class MochaJsonParser(Parser):
     """Parses Mocha --reporter=json output.
     Sniff: 'passes' + 'failures' + 'pending' as flat arrays (not nested suites)."""
+
     framework = "mocha"
 
     @classmethod
@@ -23,9 +27,9 @@ class MochaJsonParser(Parser):
         # Cypress also has these keys but as integer counts inside "stats" — distinguish
         # by requiring the values to be arrays (i.e. "passes": [).
         return (
-            bool(_MOCHA_PASSES_RE.search(text)) and
-            bool(_MOCHA_FAILURES_RE.search(text)) and
-            bool(_MOCHA_PENDING_RE.search(text))
+            bool(_MOCHA_PASSES_RE.search(text))
+            and bool(_MOCHA_FAILURES_RE.search(text))
+            and bool(_MOCHA_PENDING_RE.search(text))
         )
 
     @classmethod

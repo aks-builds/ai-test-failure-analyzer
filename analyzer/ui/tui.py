@@ -10,12 +10,9 @@ Hotkeys: r=rerun · g=create-issue · q=quit
 
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Any
-
 from textual.app import App, ComposeResult
 from textual.binding import Binding
-from textual.containers import Container, Horizontal, Vertical, VerticalScroll
+from textual.containers import Container, Horizontal, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import (
     Button,
@@ -24,7 +21,6 @@ from textual.widgets import (
     Header,
     Input,
     Label,
-    ProgressBar,
     Static,
     TabbedContent,
     TabPane,
@@ -53,7 +49,7 @@ def format_phase_line(phase: int | str, name: str, timing_seconds: float | None)
     return f"  ✓ Phase {phase}  {name:<30}{suffix}"
 
 
-def render_phase_timings(result: "AnalysisResult") -> str:
+def render_phase_timings(result: AnalysisResult) -> str:
     """Render all phase timings from an AnalysisResult as a multi-line string.
 
     Keys in phase_timings follow the pattern "<phase>_<name>" e.g.
@@ -103,7 +99,9 @@ class IssueModal(ModalScreen[bool]):
     def compose(self) -> ComposeResult:
         with Container(id="dialog"):
             yield Label("[bold]Create GitHub Issue[/bold]", id="title")
-            yield Label(f"Top hypothesis: {self.result.hypotheses[0].title if self.result.hypotheses else '(none)'}")
+            yield Label(
+                f"Top hypothesis: {self.result.hypotheses[0].title if self.result.hypotheses else '(none)'}"
+            )
             yield Label("Repository (owner/repo):")
             yield Input(value=detect_default_repo() or "", id="repo")
             with Horizontal():
@@ -125,7 +123,9 @@ class IssueModal(ModalScreen[bool]):
             return
         is_dry = event.button.id == "dry" or not github_token()
         out = create_issue_from_hypothesis(
-            repo=repo, hypothesis=self.result.hypotheses[0], dry_run=is_dry,
+            repo=repo,
+            hypothesis=self.result.hypotheses[0],
+            dry_run=is_dry,
         )
         if out.get("created"):
             self.query_one("#result", Static).update(f"[green]Created: {out['url']}[/green]")
@@ -228,29 +228,44 @@ class AnalyzerApp(App):
         for i, f in enumerate((x for x in r.failures if x.status == "failed"), 1):
             got = str((f.http or {}).get("status_got") or f.actual or "?")
             exp = str((f.http or {}).get("status_expected") or f.expected or "?")
-            location = f"{f.file}{':'+str(f.line) if f.line else ''}"
+            location = f"{f.file}{':' + str(f.line) if f.line else ''}"
             table.add_row(str(i), f.title[:60], location[:50], got, exp)
 
         # Evidence panels
         self.query_one("#ev-source-content", Static).update(
             "\n\n".join(
                 f"[bold]{f.file}:{f.line}[/bold]\n{f.title}\n[dim]{f.error_message or ''}[/dim]"
-                for f in r.failures if f.status == "failed"
-            ) or "No failing tests."
+                for f in r.failures
+                if f.status == "failed"
+            )
+            or "No failing tests."
         )
         self.query_one("#ev-git-content", Static).update(
-            (f"[dim]since: {r.git.get('since', '?')}, commits: {r.git['summary']['total']}, high-risk: {r.git['summary']['high_risk']}[/dim]\n\n" +
-             "\n".join(f"[bold]{c['hash']}[/bold] {c['subject']}  [dim]{', '.join(c.get('risk_flags') or []) or 'no flags'}[/dim]"
-                       for c in r.git.get("commits", [])[:30]))
-            if r.git.get("available") else "[dim]No git history available.[/dim]"
+            (
+                f"[dim]since: {r.git.get('since', '?')}, commits: {r.git['summary']['total']}, high-risk: {r.git['summary']['high_risk']}[/dim]\n\n"
+                + "\n".join(
+                    f"[bold]{c['hash']}[/bold] {c['subject']}  [dim]{', '.join(c.get('risk_flags') or []) or 'no flags'}[/dim]"
+                    for c in r.git.get("commits", [])[:30]
+                )
+            )
+            if r.git.get("available")
+            else "[dim]No git history available.[/dim]"
         )
         self.query_one("#ev-logs-content", Static).update(
-            "\n".join(f"[bold]{m['file']}:{m['line_no']}[/bold] [{m['level']}] {m['text']}" for m in r.logs.get("matches", [])[:50])
-            if r.logs.get("available") else "[dim]No log files found.[/dim]"
+            "\n".join(
+                f"[bold]{m['file']}:{m['line_no']}[/bold] [{m['level']}] {m['text']}"
+                for m in r.logs.get("matches", [])[:50]
+            )
+            if r.logs.get("available")
+            else "[dim]No log files found.[/dim]"
         )
         self.query_one("#ev-config-content", Static).update(
-            "\n\n".join(f"[bold]{c['path']}[/bold] ({c['size_bytes']}B)\n[dim]{c['excerpt'][:400]}[/dim]" for c in r.config.get("files", []))
-            if r.config.get("available") else "[dim]No config files found.[/dim]"
+            "\n\n".join(
+                f"[bold]{c['path']}[/bold] ({c['size_bytes']}B)\n[dim]{c['excerpt'][:400]}[/dim]"
+                for c in r.config.get("files", [])
+            )
+            if r.config.get("available")
+            else "[dim]No config files found.[/dim]"
         )
 
         # Hypotheses
@@ -262,10 +277,10 @@ class AnalyzerApp(App):
                 f"[bold]{h.cluster_id} — {h.title}[/bold]\n"
                 f"Confidence: [yellow]{h.confidence}%[/yellow]  [dim]({h.confidence_justification})[/dim]\n\n"
                 f"{h.summary}\n\n"
-                f"[bold]Affected:[/bold]\n" +
-                "\n".join(f"  ❌ {t}" for t in h.affected_tests) +
-                "\n\n[bold]Remediation:[/bold]\n" +
-                "\n".join(f"  {i+1}. {s}" for i, s in enumerate(h.remediation)),
+                f"[bold]Affected:[/bold]\n"
+                + "\n".join(f"  ❌ {t}" for t in h.affected_tests)
+                + "\n\n[bold]Remediation:[/bold]\n"
+                + "\n".join(f"  {i + 1}. {s}" for i, s in enumerate(h.remediation)),
                 classes="card",
             )
             hyp_container.mount(card)

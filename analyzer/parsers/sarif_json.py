@@ -1,13 +1,17 @@
 """SARIF 2.1 (CodeQL, Semgrep, Snyk) results parser."""
+
 from __future__ import annotations
+
 import json
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id
 
 
 class SARIFJsonParser(Parser):
     """Parses SARIF 2.1 output from CodeQL, Semgrep, Snyk, etc.
     Sniff: '$schema' containing 'sarif' + 'runs' array."""
+
     framework = "sarif"
 
     @classmethod
@@ -34,20 +38,22 @@ class SARIFJsonParser(Parser):
                 file_path = "unknown"
                 line = None
                 if locations:
-                    phys = (locations[0].get("physicalLocation") or {})
-                    art = (phys.get("artifactLocation") or {})
+                    phys = locations[0].get("physicalLocation") or {}
+                    art = phys.get("artifactLocation") or {}
                     file_path = art.get("uri", "unknown")
                     region = phys.get("region") or {}
                     line = region.get("startLine")
-                results.append(NormalizedFailure(
-                    id=make_failure_id("sarif", tool_name, title, file_path),
-                    framework="sarif",
-                    suite=tool_name,
-                    title=title,
-                    file=file_path,
-                    line=line,
-                    status=status,
-                    error_message=msg or None,
-                    raw=result,
-                ))
+                results.append(
+                    NormalizedFailure(
+                        id=make_failure_id("sarif", tool_name, title, file_path),
+                        framework="sarif",
+                        suite=tool_name,
+                        title=title,
+                        file=file_path,
+                        line=line,
+                        status=status,
+                        error_message=msg or None,
+                        raw=result,
+                    )
+                )
         return results

@@ -1,5 +1,7 @@
 """LogCollector — wraps the existing log_scan module."""
+
 from __future__ import annotations
+
 import glob
 from pathlib import Path
 

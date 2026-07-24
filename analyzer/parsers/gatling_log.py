@@ -1,12 +1,16 @@
 """Gatling simulation.log TSV parser."""
+
 from __future__ import annotations
+
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_http
 
 
 class GatlingLogParser(Parser):
     """Parses Gatling simulation.log (TSV format).
     Sniff: first line starts with 'RUN\\t'."""
+
     framework = "gatling"
 
     @classmethod
@@ -33,15 +37,17 @@ class GatlingLogParser(Parser):
                 message = parts[6] if len(parts) > 6 else None
                 status = "failed" if status_str == "KO" else "passed"
                 http = parse_http(request_name, message, None)
-                results.append(NormalizedFailure(
-                    id=make_failure_id("gatling", "simulation", request_name, "simulation.log"),
-                    framework="gatling",
-                    suite="simulation",
-                    title=request_name,
-                    file="simulation.log",
-                    status=status,
-                    error_message=message,
-                    http=http,
-                    raw={"parts": parts},
-                ))
+                results.append(
+                    NormalizedFailure(
+                        id=make_failure_id("gatling", "simulation", request_name, "simulation.log"),
+                        framework="gatling",
+                        suite="simulation",
+                        title=request_name,
+                        file="simulation.log",
+                        status=status,
+                        error_message=message,
+                        http=http,
+                        raw={"parts": parts},
+                    )
+                )
         return results

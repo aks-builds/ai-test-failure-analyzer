@@ -1,14 +1,18 @@
 """Go test -json (NDJSON) parser."""
+
 from __future__ import annotations
+
 import json
 from collections import defaultdict
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 
 class GoTestJsonParser(Parser):
     """Parses `go test -json` NDJSON output (one JSON object per line).
     Sniff: first line contains '{"Action":'."""
+
     framework = "go"
 
     @classmethod
@@ -46,24 +50,24 @@ class GoTestJsonParser(Parser):
                     outputs[key].append(event.get("Output", ""))
                 elif action in ("pass", "fail", "skip"):
                     elapsed[key] = event.get("Elapsed", 0)
-                    status = "failed" if action == "fail" else (
-                        "skipped" if action == "skip" else "passed"
-                    )
+                    status = "failed" if action == "fail" else ("skipped" if action == "skip" else "passed")
                     error_msg = "".join(outputs.get(key, [])).strip() or None
                     expected, actual = parse_assertion(error_msg, None)
                     http = parse_http(test, error_msg, None)
-                    results.append(NormalizedFailure(
-                        id=make_failure_id("go", pkg, test, pkg),
-                        framework="go",
-                        suite=pkg,
-                        title=test,
-                        file=pkg,
-                        duration_ms=int(elapsed.get(key, 0) * 1000),
-                        status=status,
-                        error_message=error_msg,
-                        expected=expected,
-                        actual=actual,
-                        http=http,
-                        raw=event,
-                    ))
+                    results.append(
+                        NormalizedFailure(
+                            id=make_failure_id("go", pkg, test, pkg),
+                            framework="go",
+                            suite=pkg,
+                            title=test,
+                            file=pkg,
+                            duration_ms=int(elapsed.get(key, 0) * 1000),
+                            status=status,
+                            error_message=error_msg,
+                            expected=expected,
+                            actual=actual,
+                            http=http,
+                            raw=event,
+                        )
+                    )
         return results

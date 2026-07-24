@@ -32,8 +32,10 @@ def test_analyze_against_demo_data():
 
 def test_orchestrator_phase_timings_present(tmp_path):
     """AnalysisResult must have phase_timings dict after v2 orchestrator."""
-    from analyzer.orchestrator import AnalysisResult
     import dataclasses
+
+    from analyzer.orchestrator import AnalysisResult
+
     fields = {f.name for f in dataclasses.fields(AnalysisResult)}
     assert "phase_timings" in fields
 

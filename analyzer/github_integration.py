@@ -87,7 +87,11 @@ def detect_default_repo() -> str | None:
     try:
         out = subprocess.run(
             ["git", "remote", "get-url", "origin"],
-            capture_output=True, text=True, timeout=5, check=False, shell=False,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+            shell=False,
         )
         if out.returncode != 0:
             return None

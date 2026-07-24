@@ -1,7 +1,7 @@
 """Tests for EvidenceGraph, EvidenceNode, EvidenceEdge, EvidenceBundle."""
-import pytest
-from analyzer.evidence.graph import EvidenceEdge, EvidenceGraph, EvidenceNode
+
 from analyzer.evidence.bundle import EvidenceBundle
+from analyzer.evidence.graph import EvidenceEdge, EvidenceGraph, EvidenceNode
 
 
 def _node(id_, type_="commit", weight=2.0):
@@ -78,8 +78,12 @@ def test_evidence_bundle_empty():
 def test_evidence_bundle_populated():
     n = _node("c1")
     b = EvidenceBundle(
-        collector_name="git", tier="tier1", available=True,
-        nodes=[n], summary={"commits": 1}, legacy={"available": True}
+        collector_name="git",
+        tier="tier1",
+        available=True,
+        nodes=[n],
+        summary={"commits": 1},
+        legacy={"available": True},
     )
     assert b.available is True
     assert len(b.nodes) == 1

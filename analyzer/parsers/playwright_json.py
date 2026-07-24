@@ -14,7 +14,7 @@ import json
 import re
 from pathlib import Path
 
-from ..security import cap_raw_record, safe_path
+from ..security import cap_raw_record
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 # Strip ANSI escapes from Playwright error messages (they include color codes by default).
@@ -122,8 +122,7 @@ class PlaywrightJsonParser(Parser):
 
                 # Attachments
                 attachments = [
-                    att.get("path", att.get("name", ""))
-                    for att in result.get("attachments", []) or []
+                    att.get("path", att.get("name", "")) for att in result.get("attachments", []) or []
                 ]
 
                 expected, actual = parse_assertion(err_msg, err_stack)
@@ -157,11 +156,13 @@ class PlaywrightJsonParser(Parser):
                     actual=actual,
                     http=http,
                     attachments=attachments,
-                    raw=cap_raw_record({
-                        "spec": {k: v for k, v in spec.items() if k != "tests"},
-                        "test": {k: v for k, v in test.items() if k != "results"},
-                        "result": result,
-                    }),
+                    raw=cap_raw_record(
+                        {
+                            "spec": {k: v for k, v in spec.items() if k != "tests"},
+                            "test": {k: v for k, v in test.items() if k != "results"},
+                            "result": result,
+                        }
+                    ),
                 )
                 out.append(fail)
 

@@ -1,20 +1,28 @@
 """GoogleTest (gtest) XML reporter parser."""
+
 from __future__ import annotations
+
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion
 
 
 class GoogleTestXmlParser(Parser):
     """Parses GoogleTest XML output (--gtest_output=xml).
     Sniff: <testsuites> with 'name' attr and <testsuite> children containing 'classname'."""
+
     framework = "googletest"
 
     @classmethod
     def can_parse(cls, sample: bytes) -> bool:
         text = sample.decode("utf-8", errors="replace")
-        return "<testsuites" in text and "classname=" in text and ("gtest" in text.lower() or "EXPECT_" in text or "ASSERT_" in text)
+        return (
+            "<testsuites" in text
+            and "classname=" in text
+            and ("gtest" in text.lower() or "EXPECT_" in text or "ASSERT_" in text)
+        )
 
     @classmethod
     def parse(cls, path: Path) -> list[NormalizedFailure]:
@@ -67,19 +75,21 @@ class GoogleTestXmlParser(Parser):
                 expected, actual = parse_assertion(error_msg, error_stack)
                 title = f"{classname}.{name}"
                 duration_ms = int(time_s * 1000) if time_s is not None else None
-                results.append(NormalizedFailure(
-                    id=make_failure_id("googletest", suite_name, title, file_path),
-                    framework="googletest",
-                    suite=suite_name,
-                    title=title,
-                    file=file_path,
-                    line=line,
-                    duration_ms=duration_ms,
-                    status=status,
-                    error_message=error_msg,
-                    error_stack=error_stack,
-                    expected=expected,
-                    actual=actual,
-                    raw={"classname": classname},
-                ))
+                results.append(
+                    NormalizedFailure(
+                        id=make_failure_id("googletest", suite_name, title, file_path),
+                        framework="googletest",
+                        suite=suite_name,
+                        title=title,
+                        file=file_path,
+                        line=line,
+                        duration_ms=duration_ms,
+                        status=status,
+                        error_message=error_msg,
+                        error_stack=error_stack,
+                        expected=expected,
+                        actual=actual,
+                        raw={"classname": classname},
+                    )
+                )
         return results

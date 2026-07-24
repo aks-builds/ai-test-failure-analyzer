@@ -1,13 +1,17 @@
 """xUnit.net XML results parser."""
+
 from __future__ import annotations
-from pathlib import Path
+
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 
 class XUnitXmlParser(Parser):
     """Parses xUnit.net XML output.
     Sniff: <assemblies> root element."""
+
     framework = "xunit"
 
     @classmethod
@@ -21,8 +25,10 @@ class XUnitXmlParser(Parser):
         results: list[NormalizedFailure] = []
         for test in root.iter("test"):
             raw_result = test.get("result", "Unknown")
-            status = "failed" if raw_result in ("Fail", "Error") else (
-                "skipped" if raw_result == "Skip" else "passed"
+            status = (
+                "failed"
+                if raw_result in ("Fail", "Error")
+                else ("skipped" if raw_result == "Skip" else "passed")
             )
             name = test.get("name", "")
             type_ = test.get("type", "")
@@ -38,19 +44,21 @@ class XUnitXmlParser(Parser):
             expected, actual = parse_assertion(error_msg, error_stack)
             http = parse_http(title, error_msg, error_stack)
             duration_ms = int(float(test.get("time", 0)) * 1000)
-            results.append(NormalizedFailure(
-                id=make_failure_id("xunit", type_, title, type_),
-                framework="xunit",
-                suite=type_,
-                title=title,
-                file=type_,
-                duration_ms=duration_ms,
-                status=status,
-                error_message=error_msg,
-                error_stack=error_stack,
-                expected=expected,
-                actual=actual,
-                http=http,
-                raw={"name": name},
-            ))
+            results.append(
+                NormalizedFailure(
+                    id=make_failure_id("xunit", type_, title, type_),
+                    framework="xunit",
+                    suite=type_,
+                    title=title,
+                    file=type_,
+                    duration_ms=duration_ms,
+                    status=status,
+                    error_message=error_msg,
+                    error_stack=error_stack,
+                    expected=expected,
+                    actual=actual,
+                    http=http,
+                    raw={"name": name},
+                )
+            )
         return results

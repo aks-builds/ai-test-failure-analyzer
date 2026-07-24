@@ -89,19 +89,12 @@ def filter_hypotheses(
         seen.add(fp)
 
         if profile.mode == "FULL_SOURCE":
-            has_tier1 = any(
-                getattr(e, "source", None) in _TIER1_SOURCES
-                for e in h.evidence_chain
-            )
+            has_tier1 = any(getattr(e, "source", None) in _TIER1_SOURCES for e in h.evidence_chain)
             if not has_tier1:
                 suppressed += 1
                 continue
 
         kept.append(h)
 
-    no_app_fault = (
-        profile.mode == "FULL_SOURCE"
-        and len(hypotheses) > 0
-        and len(kept) == 0
-    )
+    no_app_fault = profile.mode == "FULL_SOURCE" and len(hypotheses) > 0 and len(kept) == 0
     return kept, suppressed, no_app_fault

@@ -1,13 +1,17 @@
 """Pact contract test results parser."""
+
 from __future__ import annotations
+
 import json
 from pathlib import Path
-from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
+
+from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion
 
 
 class PactJsonParser(Parser):
     """Parses Pact contract verification results JSON.
     Sniff: 'consumer' + 'provider' + 'interactions' keys."""
+
     framework = "pact"
 
     @classmethod
@@ -36,17 +40,19 @@ class PactJsonParser(Parser):
                 "status_expected": resp.get("status"),
             }
             expected, actual = parse_assertion(error_msg, None)
-            results.append(NormalizedFailure(
-                id=make_failure_id("pact", suite, description, path.name),
-                framework="pact",
-                suite=suite,
-                title=description,
-                file=path.name,
-                status=status,
-                error_message=error_msg,
-                expected=expected,
-                actual=actual,
-                http=http,
-                raw=interaction,
-            ))
+            results.append(
+                NormalizedFailure(
+                    id=make_failure_id("pact", suite, description, path.name),
+                    framework="pact",
+                    suite=suite,
+                    title=description,
+                    file=path.name,
+                    status=status,
+                    error_message=error_msg,
+                    expected=expected,
+                    actual=actual,
+                    http=http,
+                    raw=interaction,
+                )
+            )
         return results

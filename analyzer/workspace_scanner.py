@@ -9,7 +9,14 @@ from typing import Literal
 SOURCE_DIR_NAMES = {"src", "app", "lib", "api", "source", "backend", "server"}
 TEST_DIR_NAMES = {"tests", "test", "spec", "specs", "e2e", "__tests__"}
 NOISE_DIR_NAMES = {"fixtures", "__mocks__", "__fixtures__", "testdata", "test-data", "mocks"}
-OPENAPI_FILENAMES = {"openapi.yaml", "openapi.yml", "openapi.json", "swagger.yaml", "swagger.yml", "swagger.json"}
+OPENAPI_FILENAMES = {
+    "openapi.yaml",
+    "openapi.yml",
+    "openapi.json",
+    "swagger.yaml",
+    "swagger.yml",
+    "swagger.json",
+}
 NOISE_KEYWORDS: set[str] = {"intentional", "on purpose", "expected to fail", "demo", "deliberately"}
 
 

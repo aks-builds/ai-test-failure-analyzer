@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from analyzer.evidence import cluster_failures, correlate, scan_config, scan_git_history, scan_logs
+from analyzer.evidence import cluster_failures, correlate
 from analyzer.hypothesis import form_hypotheses
 from analyzer.parsers import parse
 

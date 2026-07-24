@@ -1,9 +1,10 @@
 """Analysis result caching — SHA1 key, 24h expiry, .atfa/cache/ storage."""
+
 from __future__ import annotations
+
 import dataclasses
 import hashlib
 import json
-import os
 import time
 from pathlib import Path
 
@@ -56,8 +57,9 @@ def load_cached(workspace: Path, key: str):
         data = json.loads(p.read_text(encoding="utf-8"))
         # Reconstruct AnalysisResult from dict (minimal fields only)
         from .orchestrator import AnalysisResult
-        from .workspace_scanner import WorkspaceProfile
         from .parsers.base import NormalizedFailure
+        from .workspace_scanner import WorkspaceProfile
+
         profile_data = data.get("profile") or {}
         profile = WorkspaceProfile(
             mode=profile_data.get("mode", "API_ONLY"),
@@ -70,8 +72,7 @@ def load_cached(workspace: Path, key: str):
         _valid_fields = set(NormalizedFailure.__dataclass_fields__)
         failures_data = data.get("failures", [])
         failures = [
-            NormalizedFailure(**{k: v for k, v in fd.items() if k in _valid_fields})
-            for fd in failures_data
+            NormalizedFailure(**{k: v for k, v in fd.items() if k in _valid_fields}) for fd in failures_data
         ]
         return AnalysisResult(
             framework=data["framework"],

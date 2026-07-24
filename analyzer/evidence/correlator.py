@@ -87,18 +87,20 @@ def correlate(
         if status_exp is None and f.expected and f.expected.isdigit():
             status_exp = int(f.expected)
 
-        rows.append({
-            "failure_id": f.id,
-            "test": f.title,
-            "endpoint": endpoint,
-            "status": status_got,
-            "expected_status": status_exp,
-            "code_comment": has_inline_comment,
-            "git_commits": [c["hash"] for c in related_commits],
-            "git_risk_flags": sorted({flag for c in related_commits for flag in c.get("risk_flags", [])}),
-            "log_matches": len(related_logs),
-            "config_signal": config.get("available", False),
-        })
+        rows.append(
+            {
+                "failure_id": f.id,
+                "test": f.title,
+                "endpoint": endpoint,
+                "status": status_got,
+                "expected_status": status_exp,
+                "code_comment": has_inline_comment,
+                "git_commits": [c["hash"] for c in related_commits],
+                "git_risk_flags": sorted({flag for c in related_commits for flag in c.get("risk_flags", [])}),
+                "log_matches": len(related_logs),
+                "config_signal": config.get("available", False),
+            }
+        )
 
     return {
         "matrix": rows,
@@ -167,15 +169,17 @@ def cluster_failures(
         shared_commits = sorted({h for r in rows for h in r.get("git_commits", [])})
         shared_risks = sorted({h for r in rows for h in r.get("git_risk_flags", [])})
         endpoints = sorted({r.get("endpoint") for r in rows if r.get("endpoint")})
-        clusters.append({
-            "cluster_id": f"C{idx}",
-            "failure_ids": ids,
-            "failure_titles": [f.title for f in failures_in_cluster],
-            "shared_commits": shared_commits,
-            "shared_risk_flags": shared_risks,
-            "endpoints": endpoints,
-            "size": len(ids),
-        })
+        clusters.append(
+            {
+                "cluster_id": f"C{idx}",
+                "failure_ids": ids,
+                "failure_titles": [f.title for f in failures_in_cluster],
+                "shared_commits": shared_commits,
+                "shared_risk_flags": shared_risks,
+                "endpoints": endpoints,
+                "size": len(ids),
+            }
+        )
 
     # Order by size desc — biggest impact first
     clusters.sort(key=lambda c: c["size"], reverse=True)

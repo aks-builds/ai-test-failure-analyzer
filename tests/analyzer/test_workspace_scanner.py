@@ -1,9 +1,10 @@
 # tests/analyzer/test_workspace_scanner.py
 from __future__ import annotations
-from pathlib import Path
+
 import json
-import pytest
-from analyzer.workspace_scanner import scan_workspace, WorkspaceProfile, NOISE_KEYWORDS
+from pathlib import Path
+
+from analyzer.workspace_scanner import scan_workspace
 
 
 def _dirs(tmp: Path, *names: str) -> Path:
@@ -111,8 +112,7 @@ def test_default_noise_keywords_present(tmp_path):
 
 def test_custom_noise_keywords_merged(tmp_path):
     _dirs(tmp_path, "src", ".atfa")
-    _file(tmp_path, ".atfa/noise-keywords.json",
-          json.dumps(["custom-skip", "internal-demo"]))
+    _file(tmp_path, ".atfa/noise-keywords.json", json.dumps(["custom-skip", "internal-demo"]))
     p = scan_workspace(tmp_path)
     assert "custom-skip" in p.noise_keywords
     assert "internal-demo" in p.noise_keywords

@@ -3,11 +3,14 @@
 Spec: https://github.com/ctrf-io/ctrf — pre-1.0, pinned to schema as of 2026-01.
 The 'ai' string field (§9.11) contains a one-line hypothesis summary per test.
 """
+
 from __future__ import annotations
+
 import json
 import time
-from analyzer.orchestrator import AnalysisResult
+
 from analyzer.hypothesis import Hypothesis
+from analyzer.orchestrator import AnalysisResult
 
 _TOOL_NAME = "ai-test-failure-analyzer"
 
@@ -17,6 +20,7 @@ _CTRF_STATUS_MAP = {"flaky": "other", "error": "failed"}
 def _get_tool_version() -> str:
     try:
         from .. import __version__
+
         return __version__
     except Exception:
         return "2.0.0"
@@ -39,8 +43,7 @@ def render_ctrf_report(result: AnalysisResult) -> str:
     failed = sum(1 for f in failures if f.status == "failed")
     skipped = sum(1 for f in failures if f.status == "skipped")
     other = sum(
-        1 for f in failures
-        if _CTRF_STATUS_MAP.get(f.status, f.status) not in ("passed", "failed", "skipped")
+        1 for f in failures if _CTRF_STATUS_MAP.get(f.status, f.status) not in ("passed", "failed", "skipped")
     )
 
     tests_out = []

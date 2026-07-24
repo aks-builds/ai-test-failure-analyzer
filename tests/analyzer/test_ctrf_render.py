@@ -1,18 +1,21 @@
 """Tests for CTRF render output."""
+
 import json
-import pytest
 
 
 def _make_result(framework="playwright", hypotheses=None):
     """Create a minimal AnalysisResult for testing."""
-    import time
     from analyzer.orchestrator import AnalysisResult
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
     from analyzer.workspace_scanner import WorkspaceProfile
+
     f = NormalizedFailure(
         id=make_failure_id(framework, "suite", "test_a", "test.spec.ts"),
-        framework=framework, suite="suite", title="test_a",
-        file="test.spec.ts", status="failed",
+        framework=framework,
+        suite="suite",
+        title="test_a",
+        file="test.spec.ts",
+        status="failed",
         error_message="Expected 201 but got 404",
     )
     return AnalysisResult(
@@ -27,8 +30,12 @@ def _make_result(framework="playwright", hypotheses=None):
         report_markdown="# report",
         elapsed_seconds=1.5,
         profile=WorkspaceProfile(
-            mode="FULL_SOURCE", source_roots=[], test_roots=[], noise_paths=[],
-            openapi_spec=None, has_git=False,
+            mode="FULL_SOURCE",
+            source_roots=[],
+            test_roots=[],
+            noise_paths=[],
+            openapi_spec=None,
+            has_git=False,
         ),
         phase_timings={},
     )
@@ -36,6 +43,7 @@ def _make_result(framework="playwright", hypotheses=None):
 
 def test_ctrf_render_produces_valid_json():
     from analyzer.render.ctrf import render_ctrf_report
+
     result = _make_result()
     output = render_ctrf_report(result)
     parsed = json.loads(output)
@@ -47,6 +55,7 @@ def test_ctrf_render_produces_valid_json():
 
 def test_ctrf_render_summary_counts_match():
     from analyzer.render.ctrf import render_ctrf_report
+
     result = _make_result()
     parsed = json.loads(render_ctrf_report(result))
     summary = parsed["results"]["summary"]
@@ -56,8 +65,9 @@ def test_ctrf_render_summary_counts_match():
 
 
 def test_ctrf_render_test_has_ai_field_when_hypothesis_exists():
-    from analyzer.render.ctrf import render_ctrf_report
     from analyzer.hypothesis import Hypothesis
+    from analyzer.render.ctrf import render_ctrf_report
+
     h = Hypothesis(
         cluster_id="C1",
         title="Endpoint moved",
@@ -77,6 +87,7 @@ def test_ctrf_render_test_has_ai_field_when_hypothesis_exists():
 
 def test_ctrf_render_tool_name_is_correct():
     from analyzer.render.ctrf import render_ctrf_report
+
     result = _make_result(framework="jest")
     parsed = json.loads(render_ctrf_report(result))
     assert parsed["results"]["tool"]["name"] == "ai-test-failure-analyzer"
@@ -84,14 +95,18 @@ def test_ctrf_render_tool_name_is_correct():
 
 def test_ctrf_render_flaky_status_maps_to_other():
     """A failure with status='flaky' must produce CTRF status='other' and flaky=True."""
-    from analyzer.render.ctrf import render_ctrf_report
     from analyzer.orchestrator import AnalysisResult
     from analyzer.parsers.base import NormalizedFailure, make_failure_id
+    from analyzer.render.ctrf import render_ctrf_report
     from analyzer.workspace_scanner import WorkspaceProfile
+
     f = NormalizedFailure(
         id=make_failure_id("playwright", "suite", "flaky_test", "test.spec.ts"),
-        framework="playwright", suite="suite", title="flaky_test",
-        file="test.spec.ts", status="flaky",
+        framework="playwright",
+        suite="suite",
+        title="flaky_test",
+        file="test.spec.ts",
+        status="flaky",
         error_message="Intermittent timeout",
         flakiness_score=0.8,
     )
@@ -107,8 +122,12 @@ def test_ctrf_render_flaky_status_maps_to_other():
         report_markdown="# report",
         elapsed_seconds=1.0,
         profile=WorkspaceProfile(
-            mode="FULL_SOURCE", source_roots=[], test_roots=[], noise_paths=[],
-            openapi_spec=None, has_git=False,
+            mode="FULL_SOURCE",
+            source_roots=[],
+            test_roots=[],
+            noise_paths=[],
+            openapi_spec=None,
+            has_git=False,
         ),
         phase_timings={},
     )
@@ -121,6 +140,7 @@ def test_ctrf_render_flaky_status_maps_to_other():
 def test_ctrf_render_summary_has_other_not_flaky():
     """Summary must have 'other' key, not 'flaky'."""
     from analyzer.render.ctrf import render_ctrf_report
+
     result = _make_result()
     parsed = json.loads(render_ctrf_report(result))
     summary = parsed["results"]["summary"]

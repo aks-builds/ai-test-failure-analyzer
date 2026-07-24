@@ -1,14 +1,17 @@
 """Catch2 XML reporter parser."""
+
 from __future__ import annotations
-import re
+
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion
 
 
 class Catch2XmlParser(Parser):
     """Parses Catch2 XML reports (-r xml).
     Sniff: root element is <Catch2TestRun> or <Catch>."""
+
     framework = "catch2"
 
     @classmethod
@@ -78,19 +81,21 @@ class Catch2XmlParser(Parser):
 
             expected, actual = parse_assertion(error_msg, error_stack)
             duration_ms = int(duration_s * 1000) if duration_s is not None else None
-            results.append(NormalizedFailure(
-                id=make_failure_id("catch2", "", name, file_path),
-                framework="catch2",
-                suite="",
-                title=name,
-                file=file_path,
-                line=line,
-                duration_ms=duration_ms,
-                status=status,
-                error_message=error_msg,
-                error_stack=error_stack,
-                expected=expected,
-                actual=actual,
-                raw={"tags": tags},
-            ))
+            results.append(
+                NormalizedFailure(
+                    id=make_failure_id("catch2", "", name, file_path),
+                    framework="catch2",
+                    suite="",
+                    title=name,
+                    file=file_path,
+                    line=line,
+                    duration_ms=duration_ms,
+                    status=status,
+                    error_message=error_msg,
+                    error_stack=error_stack,
+                    expected=expected,
+                    actual=actual,
+                    raw={"tags": tags},
+                )
+            )
         return results

@@ -1,10 +1,9 @@
 from __future__ import annotations
-from dataclasses import dataclass, field
-from pathlib import Path
-import pytest
 
-from analyzer.workspace_scanner import WorkspaceProfile, NOISE_KEYWORDS
+from dataclasses import dataclass, field
+
 from analyzer.noise_filter import filter_evidence_items, filter_hypotheses
+from analyzer.workspace_scanner import NOISE_KEYWORDS, WorkspaceProfile
 
 
 def _profile(mode="FULL_SOURCE", noise_paths=None, keywords=None):
@@ -30,6 +29,7 @@ class _FakeHypothesis:
 
 
 # ── Evidence item filtering ───────────────────────────────────────────────────
+
 
 def test_path_block_drops_item_under_noise_dir(tmp_path):
     noise_dir = tmp_path / "tests" / "fixtures"
@@ -92,6 +92,7 @@ def test_multiple_items_partial_filter():
 
 # ── Hypothesis filtering ──────────────────────────────────────────────────────
 
+
 def test_dedup_removes_identical_fingerprint():
     h1 = _FakeHypothesis("Endpoint renamed", "api/routes.py:44", [_FakeEvidence("git")])
     h2 = _FakeHypothesis("Endpoint renamed", "api/routes.py:44", [_FakeEvidence("git")])
@@ -109,8 +110,7 @@ def test_dedup_different_buggy_locations_both_kept():
 
 
 def test_tier1_gate_suppresses_test_output_only_hypothesis():
-    h = _FakeHypothesis("Fixture failure", "tests/fixtures/result.json",
-                        [_FakeEvidence("test_output")])
+    h = _FakeHypothesis("Fixture failure", "tests/fixtures/result.json", [_FakeEvidence("test_output")])
     out, suppressed, no_fault = filter_hypotheses([h], _profile(mode="FULL_SOURCE"))
     assert len(out) == 0
     assert suppressed == 1
@@ -118,10 +118,14 @@ def test_tier1_gate_suppresses_test_output_only_hypothesis():
 
 
 def test_tier1_gate_passes_git_evidence():
-    h = _FakeHypothesis("Route renamed", "api/routes.py:44", [
-        _FakeEvidence("test_output"),
-        _FakeEvidence("git", "a3f9b2", "rename /api/clips"),
-    ])
+    h = _FakeHypothesis(
+        "Route renamed",
+        "api/routes.py:44",
+        [
+            _FakeEvidence("test_output"),
+            _FakeEvidence("git", "a3f9b2", "rename /api/clips"),
+        ],
+    )
     out, suppressed, no_fault = filter_hypotheses([h], _profile(mode="FULL_SOURCE"))
     assert len(out) == 1
     assert suppressed == 0

@@ -1,13 +1,17 @@
 """Vitest native JSON reporter parser."""
+
 from __future__ import annotations
+
 import json
 from pathlib import Path
+
 from .base import NormalizedFailure, Parser, make_failure_id, parse_assertion, parse_http
 
 
 class VitestJsonParser(Parser):
     """Parses Vitest native JSON output (--reporter=json).
     Distinguishes from Jest by the top-level 'vitestVersion' key."""
+
     framework = "vitest"
 
     @classmethod
@@ -23,8 +27,10 @@ class VitestJsonParser(Parser):
             file_path = file_result.get("testFilePath", "unknown")
             for assertion in file_result.get("assertionResults", []):
                 raw_status = assertion.get("status", "unknown")
-                status = "failed" if raw_status == "failed" else (
-                    "skipped" if raw_status in ("pending", "todo") else "passed"
+                status = (
+                    "failed"
+                    if raw_status == "failed"
+                    else ("skipped" if raw_status in ("pending", "todo") else "passed")
                 )
                 suite = " > ".join(assertion.get("ancestorTitles", []))
                 title = assertion.get("title", "")
@@ -32,18 +38,20 @@ class VitestJsonParser(Parser):
                 error_msg = err_msgs[0] if err_msgs else None
                 expected, actual = parse_assertion(error_msg, None)
                 http = parse_http(title, error_msg, None)
-                results.append(NormalizedFailure(
-                    id=make_failure_id("vitest", suite, title, file_path),
-                    framework="vitest",
-                    suite=suite or file_path,
-                    title=title,
-                    file=file_path,
-                    duration_ms=assertion.get("duration"),
-                    status=status,
-                    error_message=error_msg,
-                    expected=expected,
-                    actual=actual,
-                    http=http,
-                    raw={k: v for k, v in assertion.items() if k != "failureMessages"},
-                ))
+                results.append(
+                    NormalizedFailure(
+                        id=make_failure_id("vitest", suite, title, file_path),
+                        framework="vitest",
+                        suite=suite or file_path,
+                        title=title,
+                        file=file_path,
+                        duration_ms=assertion.get("duration"),
+                        status=status,
+                        error_message=error_msg,
+                        expected=expected,
+                        actual=actual,
+                        http=http,
+                        raw={k: v for k, v in assertion.items() if k != "failureMessages"},
+                    )
+                )
         return results

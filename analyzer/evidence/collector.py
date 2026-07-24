@@ -1,5 +1,7 @@
 """EvidenceCollector — abstract base class all evidence collectors implement."""
+
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import ClassVar, Literal

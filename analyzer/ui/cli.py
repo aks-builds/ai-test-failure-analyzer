@@ -15,14 +15,9 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-from typing import Optional
 
 import questionary
 from rich.console import Console
-from rich.live import Live
-from rich.spinner import Spinner
-from rich.table import Table
-from rich.text import Text
 
 from ..elicit import get as get_question
 from ..github_integration import create_issue_from_hypothesis, detect_default_repo
@@ -30,7 +25,18 @@ from ..orchestrator import analyze
 from ..render.ansi import render_ansi_report
 from ..security import SecurityError
 
-PHASE_ICONS = {1: "📥", 2: "📖", "2.5": "🔍", 3: "🔀", 4: "📋", 5: "⚙️", "5.5": "🔬", 6: "🔗", 7: "🧠", 8: "📝"}
+PHASE_ICONS = {
+    1: "📥",
+    2: "📖",
+    "2.5": "🔍",
+    3: "🔀",
+    4: "📋",
+    5: "⚙️",
+    "5.5": "🔬",
+    6: "🔗",
+    7: "🧠",
+    8: "📝",
+}
 
 _VALID_FORMATS = {"markdown", "json", "ctrf"}
 _VALID_MODES = {"auto", "api-only"}
@@ -38,14 +44,14 @@ _VALID_MODES = {"auto", "api-only"}
 
 def _validate_inputs(
     results_path: str,
-    workspace: Optional[str],
+    workspace: str | None,
     framework: str,
     mode: str,
-    repo: Optional[str],
-    out: Optional[str],
+    repo: str | None,
+    out: str | None,
     format: str,
     console: Console,
-) -> "int | None":
+) -> int | None:
     """Validate all CLI inputs before calling analyze(). Returns 2 on failure, None on success."""
     if format not in _VALID_FORMATS:
         console.print(f"\n[red]✗[/red] Invalid --format {format!r}")
@@ -71,9 +77,7 @@ def _validate_inputs(
         out_parent = Path(out).resolve().parent
         if not out_parent.exists():
             console.print(f"\n[red]✗[/red] Output directory does not exist: {out_parent}")
-            console.print(
-                "  Create the directory first, or use a path in an existing directory."
-            )
+            console.print("  Create the directory first, or use a path in an existing directory.")
             return 2
 
     if repo is not None:
@@ -85,6 +89,7 @@ def _validate_inputs(
 
     if framework != "auto":
         from ..parsers import FRAMEWORKS
+
         valid = {"auto"} | set(FRAMEWORKS.keys())
         if framework not in valid:
             console.print(f"\n[red]✗[/red] Unknown --framework {framework!r}")
@@ -105,13 +110,13 @@ def _ask_cli(qid: str) -> str:
 
 def run(
     results_path: str = "test-results/results.json",
-    workspace: Optional[str] = None,
+    workspace: str | None = None,
     framework: str = "auto",
     mode: str = "auto",
     non_interactive: bool = False,
     create_issue: bool = False,
-    repo: Optional[str] = None,
-    out: Optional[str] = None,
+    repo: str | None = None,
+    out: str | None = None,
     format: str = "markdown",
     no_cache: bool = False,
     enrich: bool = False,
@@ -175,7 +180,7 @@ def run(
         console.print("[dim]Run your test suite first to generate a results file, then re-run.[/dim]")
         return 2
     except ValueError as e:
-        console.print(f"\n[red]✗ Validation error[/red]")
+        console.print("\n[red]✗ Validation error[/red]")
         for line in str(e).splitlines():
             console.print(f"  {line}")
         return 2
@@ -201,7 +206,9 @@ def run(
 
     # Optional LLM enrichment
     if enrich:
-        from ..enricher import enrich as _enrich, EnrichConfig
+        from ..enricher import EnrichConfig
+        from ..enricher import enrich as _enrich
+
         try:
             enrich_config = EnrichConfig.from_env()
             enrichment = _enrich(result, enrich_config)
@@ -215,6 +222,7 @@ def run(
     # Optional output file / format handling
     if format == "ctrf" or (out and out.endswith(".ctrf.json")):
         from ..render.ctrf import render_ctrf_report
+
         output = render_ctrf_report(result)
         if out:
             out_path = ws / out if not Path(out).is_absolute() else Path(out)
@@ -224,6 +232,7 @@ def run(
             print(output)
     elif format == "json":
         import json as _json
+
         output = _json.dumps(result.to_dict(), indent=2, ensure_ascii=False)
         if out:
             out_path = ws / out if not Path(out).is_absolute() else Path(out)
@@ -251,12 +260,15 @@ def run(
                 console.print("[yellow]![/yellow] No repo specified — skipping issue creation.")
             else:
                 from ..config import github_token
+
                 is_dry = not bool(github_token())
                 if is_dry:
                     console.print("[dim](GITHUB_TOKEN not set — running in dry-run mode)[/dim]")
                 top = result.hypotheses[0]
                 issue_result = create_issue_from_hypothesis(
-                    repo=target_repo, hypothesis=top, dry_run=is_dry,
+                    repo=target_repo,
+                    hypothesis=top,
+                    dry_run=is_dry,
                 )
                 if issue_result.get("created"):
                     console.print(f"[green]✓[/green] Issue created: {issue_result['url']}")
