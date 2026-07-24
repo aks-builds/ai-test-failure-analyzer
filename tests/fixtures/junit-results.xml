@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="API Tests" tests="5" failures="2" errors="0" time="4.521">
+  <testsuite name="UserController" tests="3" failures="1" errors="0" time="2.100">
+    <testcase classname="UserController" name="testGetUser" time="0.450"/>
+    <testcase classname="UserController" name="testCreateUser" time="1.200">
+      <failure message="Expected status 201 but got 400" type="AssertionError">
+        java.lang.AssertionError: Expected status 201 but got 400
+          at com.app.UserControllerTest.testCreateUser(UserControllerTest.java:45)
+          at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+      </failure>
+    </testcase>
+    <testcase classname="UserController" name="testDeleteUser" time="0.450"/>
+  </testsuite>
+  <testsuite name="AuthController" tests="2" failures="1" errors="0" time="2.421">
+    <testcase classname="AuthController" name="testLogin" time="2.100">
+      <failure message="Connection refused" type="java.net.ConnectException">
+        java.net.ConnectException: Connection refused (Connection refused)
+          at java.net.PlainSocketImpl.socketConnect(Native Method)
+          at com.app.AuthControllerTest.testLogin(AuthControllerTest.java:28)
+      </failure>
+    </testcase>
+    <testcase classname="AuthController" name="testLogout" time="0.321"/>
+  </testsuite>
+</testsuites>

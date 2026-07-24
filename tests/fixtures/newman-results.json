@@ -1,0 +1,66 @@
+{
+  "collection": {
+    "info": {
+      "name": "User API",
+      "_postman_id": "abc-123"
+    }
+  },
+  "run": {
+    "stats": {
+      "tests": { "total": 6, "pending": 0, "failed": 2 },
+      "assertions": { "total": 10, "pending": 0, "failed": 3 }
+    },
+    "timings": { "started": 1690185000000, "completed": 1690185005000 },
+    "executions": [
+      {
+        "item": { "name": "GET /users" },
+        "request": { "method": "GET", "url": { "path": ["users"] } },
+        "response": { "code": 200, "responseTime": 120 },
+        "assertions": [
+          { "assertion": "Status code is 200", "skipped": false }
+        ]
+      },
+      {
+        "item": { "name": "POST /users" },
+        "request": { "method": "POST", "url": { "path": ["users"] } },
+        "response": { "code": 500, "responseTime": 85 },
+        "assertions": [
+          {
+            "assertion": "Status code is 201",
+            "skipped": false,
+            "error": {
+              "name": "AssertionError",
+              "message": "expected response to have status code 201 but got 500",
+              "index": 0
+            }
+          },
+          {
+            "assertion": "Response has user id",
+            "skipped": false,
+            "error": {
+              "name": "AssertionError",
+              "message": "expected undefined to be truthy",
+              "index": 1
+            }
+          }
+        ]
+      },
+      {
+        "item": { "name": "DELETE /users/999" },
+        "request": { "method": "DELETE", "url": { "path": ["users", "999"] } },
+        "response": { "code": 404, "responseTime": 45 },
+        "assertions": [
+          {
+            "assertion": "Status code is 204",
+            "skipped": false,
+            "error": {
+              "name": "AssertionError",
+              "message": "expected response to have status code 204 but got 404",
+              "index": 0
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

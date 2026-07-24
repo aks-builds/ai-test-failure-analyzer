@@ -1,0 +1,106 @@
+name: AI Test Failure Analyzer
+description: Analyze test failures and surface root causes with cited evidence chains
+author: aks-builds
+
+branding:
+  icon: search
+  color: purple
+
+inputs:
+  results-file:
+    description: Path to the test results file (JSON, XML, or other supported format)
+    required: true
+  framework:
+    description: Test framework name (auto-detected if omitted)
+    required: false
+    default: auto
+  format:
+    description: Output format (terminal, markdown, json, ctrf)
+    required: false
+    default: markdown
+  fail-on-failure:
+    description: Exit with non-zero if test failures are found
+    required: false
+    default: 'false'
+  workspace:
+    description: Path to the project workspace for git/log evidence collection
+    required: false
+    default: '.'
+
+outputs:
+  total:
+    description: Total number of tests
+    value: ${{ steps.analyze.outputs.total }}
+  failed:
+    description: Number of failed tests
+    value: ${{ steps.analyze.outputs.failed }}
+  passed:
+    description: Number of passed tests
+    value: ${{ steps.analyze.outputs.passed }}
+  clusters:
+    description: Number of failure clusters
+    value: ${{ steps.analyze.outputs.clusters }}
+  report:
+    description: Path to the generated report file
+    value: ${{ steps.analyze.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f # v5.1.1
+      with:
+        python-version: '3.11'
+
+    - name: Install ai-test-failure-analyzer
+      shell: bash
+      run: pip install ai-test-failure-analyzer
+
+    - name: Run analysis
+      id: analyze
+      shell: bash
+      working-directory: ${{ inputs.workspace }}
+      run: |
+        REPORT_FILE="${RUNNER_TEMP}/failure-analysis.md"
+
+        python -m analyzer \
+          --results "${{ inputs.results-file }}" \
+          --framework "${{ inputs.framework }}" \
+          --format json \
+          > "${RUNNER_TEMP}/analysis.json" 2>&1 || true
+
+        python -c "
+        import json, sys, os
+        try:
+            with open(os.environ['RUNNER_TEMP'] + '/analysis.json') as f:
+                data = json.load(f)
+            total = data.get('summary', {}).get('total', 0)
+            failed = data.get('summary', {}).get('failed', 0)
+            passed = data.get('summary', {}).get('passed', 0)
+            clusters = len(data.get('clusters', []))
+            with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+                out.write(f'total={total}\n')
+                out.write(f'failed={failed}\n')
+                out.write(f'passed={passed}\n')
+                out.write(f'clusters={clusters}\n')
+                out.write(f'report=${RUNNER_TEMP}/failure-analysis.md\n')
+        except Exception as e:
+            print(f'Warning: could not parse analysis output: {e}', file=sys.stderr)
+            with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+                out.write('total=0\nfailed=0\npassed=0\nclusters=0\n')
+        "
+
+        python -m analyzer \
+          --results "${{ inputs.results-file }}" \
+          --framework "${{ inputs.framework }}" \
+          --format "${{ inputs.format }}" \
+          > "${REPORT_FILE}" 2>&1 || true
+
+    - name: Check for failures
+      if: inputs.fail-on-failure == 'true'
+      shell: bash
+      run: |
+        if [ "${{ steps.analyze.outputs.failed }}" -gt 0 ]; then
+          echo "::error::${{ steps.analyze.outputs.failed }} test failures detected"
+          exit 1
+        fi

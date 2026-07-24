@@ -1,0 +1,50 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 3,
+    "passes": 2,
+    "pending": 0,
+    "failures": 1,
+    "start": "2026-07-24T09:00:00.000Z",
+    "end": "2026-07-24T09:00:02.000Z",
+    "duration": 2000
+  },
+  "tests": [
+    {
+      "title": "should return all products",
+      "fullTitle": "ProductService should return all products",
+      "file": "test/product.test.js",
+      "duration": 450,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "should create product with valid data",
+      "fullTitle": "ProductService should create product with valid data",
+      "file": "test/product.test.js",
+      "duration": 1200,
+      "currentRetry": 0,
+      "err": {
+        "message": "expected { price: -5 } to have property 'price' above 0",
+        "stack": "AssertionError: expected { price: -5 } to have property 'price' above 0\n    at Context.<anonymous> (test/product.test.js:34:28)"
+      }
+    },
+    {
+      "title": "should delete product by id",
+      "fullTitle": "ProductService should delete product by id",
+      "file": "test/product.test.js",
+      "duration": 350,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    }
+  ],
+  "passes": [
+    { "title": "should return all products", "fullTitle": "ProductService should return all products" },
+    { "title": "should delete product by id", "fullTitle": "ProductService should delete product by id" }
+  ],
+  "failures": [
+    { "title": "should create product with valid data", "fullTitle": "ProductService should create product with valid data" }
+  ]
+}
