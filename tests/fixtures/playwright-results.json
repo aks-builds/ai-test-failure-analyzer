@@ -1,0 +1,57 @@
+{
+  "config": {
+    "configFile": "/app/playwright.config.ts",
+    "rootDir": "/app",
+    "workers": 4
+  },
+  "suites": [
+    {
+      "title": "auth.spec.ts",
+      "file": "tests/auth.spec.ts",
+      "specs": [
+        {
+          "title": "login returns token for valid credentials",
+          "ok": false,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "status": "failed",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 3421,
+                  "error": {
+                    "message": "expect(received).toBe(expected)\n\nExpected: 200\nReceived: 404",
+                    "location": {
+                      "file": "tests/auth.spec.ts",
+                      "line": 15,
+                      "column": 32
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "login rejects invalid password",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "status": "passed",
+              "results": [{ "status": "passed", "duration": 1203 }]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "startedAt": "2026-07-24T08:30:00.000Z",
+    "duration": 12500,
+    "expected": 1,
+    "unexpected": 1,
+    "skipped": 0
+  }
+}

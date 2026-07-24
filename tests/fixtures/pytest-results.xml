@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+  <testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="1.832">
+    <testcase classname="tests.test_api" name="test_health_check" time="0.102"/>
+    <testcase classname="tests.test_api" name="test_create_item" time="0.834">
+      <failure message="AssertionError: assert 422 == 201">
+Traceback (most recent call last):
+  File "/app/tests/test_api.py", line 32, in test_create_item
+    assert response.status_code == 201
+AssertionError: assert 422 == 201
+      </failure>
+    </testcase>
+    <testcase classname="tests.test_api" name="test_list_items" time="0.456"/>
+    <testcase classname="tests.test_api" name="test_delete_item" time="0.440"/>
+  </testsuite>
+</testsuites>

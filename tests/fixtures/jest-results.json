@@ -1,0 +1,56 @@
+{
+  "numFailedTestSuites": 1,
+  "numPassedTestSuites": 2,
+  "numTotalTestSuites": 3,
+  "numFailedTests": 2,
+  "numPassedTests": 8,
+  "numTotalTests": 10,
+  "startTime": 1690185000000,
+  "success": false,
+  "testResults": [
+    {
+      "name": "/app/src/__tests__/user.test.js",
+      "status": "failed",
+      "startTime": 1690185001000,
+      "endTime": 1690185003000,
+      "assertionResults": [
+        {
+          "ancestorTitles": ["UserService"],
+          "fullName": "UserService should create a new user",
+          "status": "failed",
+          "title": "should create a new user",
+          "duration": 450,
+          "failureMessages": ["Error: connect ECONNREFUSED 127.0.0.1:5432\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1495:16)"]
+        },
+        {
+          "ancestorTitles": ["UserService"],
+          "fullName": "UserService should validate email format",
+          "status": "failed",
+          "title": "should validate email format",
+          "duration": 12,
+          "failureMessages": ["TypeError: Cannot read properties of undefined (reading 'email')\n    at validateUser (/app/src/user.js:42:18)\n    at Object.<anonymous> (/app/src/__tests__/user.test.js:28:20)"]
+        },
+        {
+          "ancestorTitles": ["UserService"],
+          "fullName": "UserService should return user by id",
+          "status": "passed",
+          "title": "should return user by id",
+          "duration": 320
+        }
+      ]
+    },
+    {
+      "name": "/app/src/__tests__/auth.test.js",
+      "status": "passed",
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Auth"],
+          "fullName": "Auth should hash password",
+          "status": "passed",
+          "title": "should hash password",
+          "duration": 15
+        }
+      ]
+    }
+  ]
+}

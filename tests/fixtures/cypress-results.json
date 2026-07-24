@@ -1,0 +1,68 @@
+{
+  "stats": {
+    "suites": 2,
+    "tests": 4,
+    "passes": 2,
+    "pending": 0,
+    "failures": 2,
+    "start": "2026-07-24T08:00:00.000Z",
+    "end": "2026-07-24T08:00:15.000Z",
+    "duration": 15000
+  },
+  "results": [
+    {
+      "title": "Login",
+      "file": "cypress/e2e/login.cy.js",
+      "suites": [
+        {
+          "title": "Login form",
+          "tests": [
+            {
+              "title": "submits valid credentials",
+              "fullTitle": "Login Login form submits valid credentials",
+              "duration": 4200,
+              "state": "failed",
+              "err": {
+                "message": "Timed out retrying after 4000ms: Expected to find element: '[data-testid=dashboard]', but never found it.",
+                "estack": "AssertionError: Timed out retrying after 4000ms\n    at Context.eval (cypress/e2e/login.cy.js:12:18)"
+              }
+            },
+            {
+              "title": "shows error for wrong password",
+              "fullTitle": "Login Login form shows error for wrong password",
+              "duration": 1200,
+              "state": "passed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dashboard",
+      "file": "cypress/e2e/dashboard.cy.js",
+      "suites": [
+        {
+          "title": "Dashboard widgets",
+          "tests": [
+            {
+              "title": "loads user stats",
+              "fullTitle": "Dashboard Dashboard widgets loads user stats",
+              "duration": 3500,
+              "state": "failed",
+              "err": {
+                "message": "cy.intercept() failed: NetworkError when attempting to fetch resource.",
+                "estack": "CypressError: cy.intercept() failed\n    at Context.eval (cypress/e2e/dashboard.cy.js:8:10)"
+              }
+            },
+            {
+              "title": "renders chart",
+              "fullTitle": "Dashboard Dashboard widgets renders chart",
+              "duration": 2100,
+              "state": "passed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

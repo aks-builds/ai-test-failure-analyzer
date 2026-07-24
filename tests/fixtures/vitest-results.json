@@ -1,0 +1,48 @@
+{
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 1,
+  "numFailedTestSuites": 1,
+  "numTotalTests": 5,
+  "numPassedTests": 4,
+  "numFailedTests": 1,
+  "startTime": 1690185600000,
+  "success": false,
+  "testResults": [
+    {
+      "name": "src/utils.test.ts",
+      "status": "failed",
+      "startTime": 1690185601000,
+      "endTime": 1690185602000,
+      "assertionResults": [
+        {
+          "ancestorTitles": ["formatCurrency"],
+          "fullName": "formatCurrency handles negative amounts",
+          "status": "failed",
+          "title": "handles negative amounts",
+          "duration": 5,
+          "failureMessages": ["AssertionError: expected '-$5.00' to be '($5.00)'\n    at src/utils.test.ts:18:24"]
+        },
+        {
+          "ancestorTitles": ["formatCurrency"],
+          "fullName": "formatCurrency formats USD",
+          "status": "passed",
+          "title": "formats USD",
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "name": "src/math.test.ts",
+      "status": "passed",
+      "assertionResults": [
+        {
+          "ancestorTitles": ["add"],
+          "fullName": "add sums two numbers",
+          "status": "passed",
+          "title": "sums two numbers",
+          "duration": 1
+        }
+      ]
+    }
+  ]
+}
