@@ -5,6 +5,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) / [Semantic Ver
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-07-25
+
+### Added
+- Dependabot configuration for GitHub Actions, pip, npm, and Docker
+- OpenSSF Scorecard badge in README
+- Terminal screenshots (CLI demo, test suite) for README
+- Architecture documentation (`docs/architecture/pipeline.md`)
+- Supply chain security section in README
+
+### Changed
+- README overhauled with compliance badges, real terminal screenshots, and framework table
+- Scorecard workflow fixed (added missing permissions)
+- Dependency-review action updated to v4.6.0 with SHA pinning
+- Internal planning docs moved out of `docs/` root
+- All 170 ruff lint errors fixed, 86 files reformatted
+
+### Fixed
+- Scorecard CI failure (missing `contents: read` and `actions: read` permissions)
+- Ruff lint errors across entire codebase (import ordering, unused imports, ambiguous variables)
+
 ## [2.0.0] - 2026-07-24
 
 ### Added
