@@ -38,7 +38,7 @@ PHASE_ICONS = {
     8: "📝",
 }
 
-_VALID_FORMATS = {"markdown", "json", "ctrf"}
+_VALID_FORMATS = {"markdown", "json", "ctrf", "csv", "html"}
 _VALID_MODES = {"auto", "api-only"}
 
 
@@ -228,6 +228,26 @@ def run(
             out_path = ws / out if not Path(out).is_absolute() else Path(out)
             out_path.write_text(output, encoding="utf-8")
             console.print(f"[green]✓[/green] CTRF report written to [bold]{out_path}[/bold]")
+        else:
+            print(output)
+    elif format == "csv" or (out and out.endswith(".csv")):
+        from ..render.csv import render_csv_report
+
+        output = render_csv_report(result)
+        if out:
+            out_path = ws / out if not Path(out).is_absolute() else Path(out)
+            out_path.write_text(output, encoding="utf-8")
+            console.print(f"[green]✓[/green] CSV report written to [bold]{out_path}[/bold]")
+        else:
+            print(output)
+    elif format == "html" or (out and out.endswith(".html")):
+        from ..render.html import render_html_report
+
+        output = render_html_report(result)
+        if out:
+            out_path = ws / out if not Path(out).is_absolute() else Path(out)
+            out_path.write_text(output, encoding="utf-8")
+            console.print(f"[green]✓[/green] HTML report written to [bold]{out_path}[/bold]")
         else:
             print(output)
     elif format == "json":
