@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <testsuite name="App\Tests\UserServiceTest" file="tests/UserServiceTest.php" tests="3" assertions="5" errors="0" failures="1" skipped="1" time="0.892">
+    <testcase name="testCreateUser" class="App\Tests\UserServiceTest" file="tests/UserServiceTest.php" line="15" assertions="2" time="0.234" />
+    <testcase name="testCreateDuplicateUser" class="App\Tests\UserServiceTest" file="tests/UserServiceTest.php" line="30" assertions="1" time="0.156">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">
+App\Tests\UserServiceTest::testCreateDuplicateUser
+Failed asserting that 500 matches expected 409.
+
+tests/UserServiceTest.php:38
+      </failure>
+    </testcase>
+    <testcase name="testDeleteUser" class="App\Tests\UserServiceTest" file="tests/UserServiceTest.php" line="45" assertions="0" time="0.000">
+      <skipped>Requires database setup</skipped>
+    </testcase>
+  </testsuite>
+</phpunit>

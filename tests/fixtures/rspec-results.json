@@ -1,0 +1,43 @@
+{
+  "version": "3.13",
+  "summary_line": "3 examples, 1 failure, 1 pending",
+  "examples": [
+    {
+      "id": "./spec/models/user_spec.rb[1:1]",
+      "description": "creates user with valid attributes",
+      "full_description": "User creates user with valid attributes",
+      "status": "passed",
+      "file_path": "./spec/models/user_spec.rb",
+      "line_number": 5,
+      "run_time": 0.023,
+      "pending_message": null
+    },
+    {
+      "id": "./spec/models/user_spec.rb[1:2]",
+      "description": "rejects duplicate email",
+      "full_description": "User rejects duplicate email",
+      "status": "failed",
+      "file_path": "./spec/models/user_spec.rb",
+      "line_number": 12,
+      "run_time": 0.015,
+      "pending_message": null,
+      "exception": {
+        "class": "RSpec::Expectations::ExpectationNotMetError",
+        "message": "expected: 1\n     got: 2\n\n(compared using ==)",
+        "backtrace": [
+          "./spec/models/user_spec.rb:15:in `block (2 levels) in <top (required)>'"
+        ]
+      }
+    },
+    {
+      "id": "./spec/models/user_spec.rb[1:3]",
+      "description": "validates phone format",
+      "full_description": "User validates phone format",
+      "status": "pending",
+      "file_path": "./spec/models/user_spec.rb",
+      "line_number": 20,
+      "run_time": 0.001,
+      "pending_message": "Not yet implemented"
+    }
+  ]
+}

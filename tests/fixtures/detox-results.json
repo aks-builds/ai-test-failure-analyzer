@@ -1,0 +1,38 @@
+{
+  "artifactsLocation": "/tmp/detox-artifacts/2026-07-25",
+  "device": {
+    "id": "emulator-5554",
+    "name": "Pixel 4 API 33",
+    "type": "android.emulator"
+  },
+  "testResults": [
+    {
+      "testFilePath": "e2e/login.test.js",
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Login Screen"],
+          "title": "should show login form",
+          "status": "passed",
+          "duration": 3200,
+          "failureMessages": []
+        },
+        {
+          "ancestorTitles": ["Login Screen"],
+          "title": "should login with valid credentials",
+          "status": "failed",
+          "duration": 5100,
+          "failureMessages": [
+            "Error: Element not found: login_button\n  at DetoxDriver.findElement (src/driver.js:112)\n  at LoginTest.tapLogin (e2e/login.test.js:28)"
+          ]
+        },
+        {
+          "ancestorTitles": ["Login Screen"],
+          "title": "should handle biometric auth",
+          "status": "pending",
+          "duration": 0,
+          "failureMessages": []
+        }
+      ]
+    }
+  ]
+}

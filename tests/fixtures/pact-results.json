@@ -1,0 +1,52 @@
+{
+  "consumer": {"name": "FrontendApp"},
+  "provider": {"name": "UserService"},
+  "interactions": [
+    {
+      "description": "a request for user profile",
+      "providerState": "user 123 exists",
+      "request": {
+        "method": "GET",
+        "path": "/api/users/123"
+      },
+      "response": {
+        "status": 200,
+        "body": {"id": 123, "name": "Alice"}
+      },
+      "result": "passed"
+    },
+    {
+      "description": "a request to update user email",
+      "providerState": "user 123 exists",
+      "request": {
+        "method": "PUT",
+        "path": "/api/users/123",
+        "body": {"email": "alice@example.com"}
+      },
+      "response": {
+        "status": 200
+      },
+      "result": "failed",
+      "mismatches": [
+        {
+          "type": "StatusMismatch",
+          "expected": 200,
+          "actual": 422,
+          "description": "expected status of 200 but received 422"
+        }
+      ]
+    },
+    {
+      "description": "a request for nonexistent user",
+      "providerState": "user 999 does not exist",
+      "request": {
+        "method": "GET",
+        "path": "/api/users/999"
+      },
+      "response": {
+        "status": 404
+      },
+      "result": "passed"
+    }
+  ]
+}

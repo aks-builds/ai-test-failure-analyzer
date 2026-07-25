@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.0" generated="2026-07-25T10:00:00.000000">
+  <suite id="s1" name="Api Tests" source="tests/api_tests.robot">
+    <suite id="s1-s1" name="User Api">
+      <test id="s1-s1-t1" name="Create User With Valid Data">
+        <kw name="POST" library="RequestsLibrary">
+          <msg timestamp="2026-07-25 10:00:01.000" level="INFO">POST /api/users</msg>
+        </kw>
+        <status status="PASS" starttime="2026-07-25 10:00:00.500" endtime="2026-07-25 10:00:01.200" />
+      </test>
+      <test id="s1-s1-t2" name="Get User Returns 404 For Missing Id">
+        <kw name="GET" library="RequestsLibrary">
+          <msg timestamp="2026-07-25 10:00:02.000" level="INFO">GET /api/users/999</msg>
+        </kw>
+        <kw name="Should Be Equal As Integers" library="BuiltIn">
+          <msg timestamp="2026-07-25 10:00:02.100" level="FAIL">404 != 500</msg>
+        </kw>
+        <status status="FAIL" starttime="2026-07-25 10:00:01.500" endtime="2026-07-25 10:00:02.200">404 != 500</status>
+      </test>
+      <test id="s1-s1-t3" name="Delete User Requires Auth">
+        <tag>skip</tag>
+        <status status="SKIP" starttime="2026-07-25 10:00:03.000" endtime="2026-07-25 10:00:03.000">Test skipped: requires auth setup</status>
+      </test>
+    </suite>
+  </suite>
+</robot>

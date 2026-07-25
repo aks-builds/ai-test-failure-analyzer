@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="1" testcasecount="3" result="Failed" total="3" passed="1" failed="1" inconclusive="0" skipped="1" engine-version="3.16.3" clr-version="6.0.0" start-time="2026-07-25 10:00:00Z" end-time="2026-07-25 10:00:03Z" duration="3.0">
+  <test-suite type="Assembly" name="Api.Tests.dll" fullname="Api.Tests.dll" total="3" passed="1" failed="1" skipped="1">
+    <test-suite type="TestFixture" name="UserControllerTests" fullname="Api.Tests.UserControllerTests">
+      <test-case id="1001" name="GetUser_ExistingId_ReturnsUser" fullname="Api.Tests.UserControllerTests.GetUser_ExistingId_ReturnsUser" result="Passed" duration="0.234" />
+      <test-case id="1002" name="GetUser_InvalidId_Returns404" fullname="Api.Tests.UserControllerTests.GetUser_InvalidId_Returns404" result="Failed" duration="0.156">
+        <failure>
+          <message>Expected: 404
+  But was:  500</message>
+          <stack-trace>   at Api.Tests.UserControllerTests.GetUser_InvalidId_Returns404() in UserControllerTests.cs:line 42</stack-trace>
+        </failure>
+      </test-case>
+      <test-case id="1003" name="DeleteUser_AdminOnly" fullname="Api.Tests.UserControllerTests.DeleteUser_AdminOnly" result="Skipped" duration="0.0">
+        <reason><message>Requires admin setup</message></reason>
+      </test-case>
+    </test-suite>
+  </test-suite>
+</test-run>
