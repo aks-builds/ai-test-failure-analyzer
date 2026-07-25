@@ -15,8 +15,9 @@ npm install  # only needed to run npm test
 ## Running tests
 
 ```bash
-pytest tests/analyzer -q       # Python unit tests
+make test                      # all Python tests (or: pytest tests/ -q)
 npm test                       # Node CLI smoke tests
+make lint                      # ruff check + format verification
 ```
 
 Both must pass before submitting a PR.
@@ -69,7 +70,7 @@ Look at `analyzer/parsers/jest_json.py` or `analyzer/parsers/newman_json.py` for
 1. Branch from `master`: `git checkout -b feat/short-description`
 2. Write a failing test first (TDD)
 3. Implement the minimal code to pass it
-4. Run `pytest tests/analyzer -q` and `npm test`
+4. Run `make test` (or `pytest tests/ -q`) and `npm test`
 5. Commit with [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore:`
 6. Open a PR against `master`
 
@@ -85,11 +86,11 @@ Every PR must reference an existing issue. If no issue exists for your change, o
 
 ## Areas seeking contributions
 
-- Framework parsers for Cucumber, TestNG, Catch2, GoogleTest, TAP, Ava
-- HTML report output
-- YAML config file support (.analyzerrc.yaml)
 - Shell completions (bash, zsh, fish)
 - Better error messages for malformed input files
+- More integration tests for edge-case framework outputs
+- IDE extensions (VS Code, JetBrains)
+- Dashboard UI improvements
 
 ## Code style
 
