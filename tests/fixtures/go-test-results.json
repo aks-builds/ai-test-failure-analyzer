@@ -1,0 +1,14 @@
+{"Time":"2026-07-25T10:00:00Z","Action":"run","Package":"example.com/app","Test":"TestCreateUser"}
+{"Time":"2026-07-25T10:00:01Z","Action":"output","Package":"example.com/app","Test":"TestCreateUser","Output":"=== RUN   TestCreateUser\n"}
+{"Time":"2026-07-25T10:00:01Z","Action":"output","Package":"example.com/app","Test":"TestCreateUser","Output":"--- PASS: TestCreateUser (0.12s)\n"}
+{"Time":"2026-07-25T10:00:01Z","Action":"pass","Package":"example.com/app","Test":"TestCreateUser","Elapsed":0.12}
+{"Time":"2026-07-25T10:00:01Z","Action":"run","Package":"example.com/app","Test":"TestDeleteUser"}
+{"Time":"2026-07-25T10:00:01Z","Action":"output","Package":"example.com/app","Test":"TestDeleteUser","Output":"=== RUN   TestDeleteUser\n"}
+{"Time":"2026-07-25T10:00:02Z","Action":"output","Package":"example.com/app","Test":"TestDeleteUser","Output":"    user_test.go:45: Expected status 204, got 403\n"}
+{"Time":"2026-07-25T10:00:02Z","Action":"output","Package":"example.com/app","Test":"TestDeleteUser","Output":"--- FAIL: TestDeleteUser (0.08s)\n"}
+{"Time":"2026-07-25T10:00:02Z","Action":"fail","Package":"example.com/app","Test":"TestDeleteUser","Elapsed":0.08}
+{"Time":"2026-07-25T10:00:02Z","Action":"run","Package":"example.com/app","Test":"TestListUsers"}
+{"Time":"2026-07-25T10:00:02Z","Action":"output","Package":"example.com/app","Test":"TestListUsers","Output":"=== RUN   TestListUsers\n"}
+{"Time":"2026-07-25T10:00:02Z","Action":"output","Package":"example.com/app","Test":"TestListUsers","Output":"--- SKIP: TestListUsers (0.00s)\n"}
+{"Time":"2026-07-25T10:00:02Z","Action":"output","Package":"example.com/app","Test":"TestListUsers","Output":"    user_test.go:60: Skipping: requires admin role\n"}
+{"Time":"2026-07-25T10:00:02Z","Action":"skip","Package":"example.com/app","Test":"TestListUsers","Elapsed":0}
