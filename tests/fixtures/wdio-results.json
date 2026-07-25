@@ -1,0 +1,32 @@
+{
+  "start": "2026-07-25T10:00:00.000Z",
+  "end": "2026-07-25T10:00:08.000Z",
+  "runner": "local",
+  "capabilities": {"browserName": "chrome", "browserVersion": "120.0"},
+  "suites": [
+    {
+      "title": "Login Page",
+      "tests": [
+        {
+          "title": "should display login form",
+          "state": "passed",
+          "duration": 1200
+        },
+        {
+          "title": "should login with valid credentials",
+          "state": "failed",
+          "duration": 3400,
+          "error": {
+            "message": "Element '#submit-btn' not clickable at point (200, 300)",
+            "stack": "Error: Element '#submit-btn' not clickable at point (200, 300)\n    at Browser.click (node_modules/webdriverio/build/commands/element/click.js:66:17)\n    at Context.<anonymous> (test/specs/login.spec.js:25:30)"
+          }
+        },
+        {
+          "title": "should show forgot password link",
+          "state": "skipped",
+          "duration": 0
+        }
+      ]
+    }
+  ]
+}
