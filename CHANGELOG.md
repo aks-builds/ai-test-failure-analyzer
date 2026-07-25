@@ -5,6 +5,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) / [Semantic Ver
 
 ## [Unreleased]
 
+### Added
+- Policy engine for CI quality gates (`max_failures`, `min_confidence`, `no_flaky`)
+- `list-parsers` CLI command to show all available parsers
+- Makefile for common dev tasks (test, lint, format, clean)
+- CSV and HTML output format support (`--format csv`, `--format html`)
+- `.analyzerrc.yaml` project config file with JSON Schema for IDE validation
+- Trend tracking module (`.analyzer-history.jsonl`, failure direction indicators)
+- Parser catalog module (`list_parsers()`, `parser_count()`)
+
+### Changed
+- OpenSSF Scorecard action upgraded from v2.4.0 to v2.6.0 (fixes gcr.io billing error)
+- CodeQL action upgraded to latest v3
+
+### Fixed
+- OpenSSF Scorecard badge showing "invalid repo path" (gcr.io image unavailable)
+
 ## [2.0.1] - 2026-07-25
 
 ### Added
