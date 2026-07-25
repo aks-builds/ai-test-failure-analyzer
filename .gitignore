@@ -42,3 +42,4 @@ analysis.json
 .env.local
 .env.*.local
 .atfa/
+.analyzer-history.jsonl
