@@ -1,0 +1,37 @@
+{
+  "aggregate": {
+    "timestamp": "2026-07-25T10:00:00.000Z",
+    "scenariosCreated": 100,
+    "scenariosCompleted": 95,
+    "requestsCompleted": 285,
+    "latency": {
+      "min": 12,
+      "max": 2340,
+      "median": 45,
+      "p95": 320,
+      "p99": 1200
+    },
+    "rps": { "count": 285, "mean": 28.5 },
+    "scenarioDuration": {
+      "min": 34,
+      "max": 5600,
+      "median": 120,
+      "p95": 800,
+      "p99": 3200
+    },
+    "errors": {
+      "ETIMEDOUT": 3,
+      "ECONNREFUSED": 2
+    },
+    "codes": {
+      "200": 250,
+      "404": 20,
+      "500": 15
+    },
+    "matches": 0,
+    "customStats": {},
+    "counters": {},
+    "concurrency": 10,
+    "pendingRequests": 0
+  }
+}
