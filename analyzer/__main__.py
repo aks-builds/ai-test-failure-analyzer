@@ -172,6 +172,18 @@ def cmd_web(
     run_web(host=host, port=port, open_browser=open_browser)
 
 
+@app.command(name="list-parsers")
+def cmd_list_parsers() -> None:
+    """List all available test result parsers."""
+    from .parsers.catalog import list_parsers
+
+    parsers = list_parsers()
+    typer.echo(f"Available parsers ({len(parsers)}):\n")
+    for p in parsers:
+        exts = ", ".join(p.file_types) if p.file_types else "auto-detect"
+        typer.echo(f"  {p.name:<20s} {exts}")
+
+
 @app.command(name="info")
 def cmd_info() -> None:
     """Show server / framework info."""
