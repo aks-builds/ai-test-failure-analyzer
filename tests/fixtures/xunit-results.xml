@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<assemblies>
+  <assembly name="Api.Tests" total="3" passed="1" failed="1" skipped="1" time="1.234" errors="0">
+    <collection name="Api.Tests.OrderControllerTests" total="3" passed="1" failed="1" skipped="1" time="1.234">
+      <test name="Api.Tests.OrderControllerTests.CreateOrder_ValidInput_ReturnsCreated"
+            type="Api.Tests.OrderControllerTests" method="CreateOrder_ValidInput_ReturnsCreated"
+            result="Pass" time="0.456" />
+      <test name="Api.Tests.OrderControllerTests.CreateOrder_MissingField_ReturnsBadRequest"
+            type="Api.Tests.OrderControllerTests" method="CreateOrder_MissingField_ReturnsBadRequest"
+            result="Fail" time="0.345">
+        <failure exception-type="Xunit.Sdk.EqualException">
+          <message>Assert.Equal() Failure
+Expected: 400
+Actual:   500</message>
+          <stack-trace>   at Api.Tests.OrderControllerTests.CreateOrder_MissingField_ReturnsBadRequest() in OrderControllerTests.cs:line 55</stack-trace>
+        </failure>
+      </test>
+      <test name="Api.Tests.OrderControllerTests.DeleteOrder_AdminOnly"
+            type="Api.Tests.OrderControllerTests" method="DeleteOrder_AdminOnly"
+            result="Skip" time="0.000">
+        <reason>Requires admin role setup</reason>
+      </test>
+    </collection>
+  </assembly>
+</assemblies>
