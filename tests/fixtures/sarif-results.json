@@ -1,0 +1,49 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "SecurityScanner",
+          "version": "1.0.0",
+          "rules": [
+            {
+              "id": "SQL001",
+              "name": "SqlInjection",
+              "shortDescription": {"text": "SQL injection vulnerability"}
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "SQL001",
+          "level": "error",
+          "message": {"text": "Potential SQL injection in query parameter"},
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {"uri": "src/handlers/user.py"},
+                "region": {"startLine": 42, "startColumn": 15}
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "XSS001",
+          "level": "warning",
+          "message": {"text": "Unescaped output in template"},
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {"uri": "src/templates/profile.html"},
+                "region": {"startLine": 18}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
