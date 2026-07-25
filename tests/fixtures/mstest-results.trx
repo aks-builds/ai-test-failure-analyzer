@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="run-001" name="MSTest Run" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="test-001" testName="CreateOrder_ValidInput_ReturnsCreated"
+                    outcome="Passed" duration="00:00:00.145" />
+    <UnitTestResult testId="test-002" testName="CreateOrder_DuplicateId_ReturnsConflict"
+                    outcome="Failed" duration="00:00:00.230">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.AreEqual failed. Expected:&lt;409&gt;. Actual:&lt;500&gt;.</Message>
+          <StackTrace>   at OrderTests.CreateOrder_DuplicateId_ReturnsConflict() in OrderTests.cs:line 67</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult testId="test-003" testName="DeleteOrder_NotFound_Returns404"
+                    outcome="NotExecuted" duration="00:00:00.000" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest id="test-001" name="CreateOrder_ValidInput_ReturnsCreated">
+      <TestMethod className="OrderTests" name="CreateOrder_ValidInput_ReturnsCreated" codeBase="OrderApi.Tests.dll" />
+    </UnitTest>
+    <UnitTest id="test-002" name="CreateOrder_DuplicateId_ReturnsConflict">
+      <TestMethod className="OrderTests" name="CreateOrder_DuplicateId_ReturnsConflict" codeBase="OrderApi.Tests.dll" />
+    </UnitTest>
+    <UnitTest id="test-003" name="DeleteOrder_NotFound_Returns404">
+      <TestMethod className="OrderTests" name="DeleteOrder_NotFound_Returns404" codeBase="OrderApi.Tests.dll" />
+    </UnitTest>
+  </TestDefinitions>
+</TestRun>
