@@ -32,3 +32,19 @@ class TestWorkspaceScanner:
         root = Path(__file__).parent.parent
         profile = scan_workspace(root)
         assert isinstance(profile.noise_keywords, set)
+
+    def test_api_only_mode_no_sources(self, tmp_path):
+        profile = scan_workspace(tmp_path)
+        assert profile.mode == "API_ONLY"
+
+    def test_full_source_with_src_dir(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "app.py").write_text("pass")
+        profile = scan_workspace(tmp_path)
+        assert profile.mode == "FULL_SOURCE"
+
+    def test_openapi_detection(self, tmp_path):
+        (tmp_path / "openapi.yaml").write_text("openapi: '3.0.0'\ninfo:\n  title: Test\n  version: '1.0'")
+        profile = scan_workspace(tmp_path)
+        assert profile.openapi_spec is not None
