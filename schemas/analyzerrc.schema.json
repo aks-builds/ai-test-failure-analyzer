@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/aks-builds/ai-test-failure-analyzer/schemas/analyzerrc.schema.json",
+  "title": "ai-test-failure-analyzer project config",
+  "description": "Schema for .analyzerrc.yaml project configuration files.",
+  "type": "object",
+  "properties": {
+    "results_path": {
+      "type": "string",
+      "description": "Path to the test results file, relative to project root.",
+      "default": "test-results/results.json"
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": ["markdown", "json", "ctrf", "csv", "html"],
+          "default": "markdown"
+        },
+        "file": {
+          "type": ["string", "null"],
+          "description": "Write output to this file instead of stdout."
+        }
+      },
+      "additionalProperties": false
+    },
+    "confidence_threshold": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 0,
+      "description": "Minimum confidence score (0-100) for hypotheses to be shown."
+    },
+    "max_hypotheses": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Maximum number of hypotheses to report."
+    },
+    "exclude_patterns": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Glob patterns for test files to exclude from analysis."
+    },
+    "custom_parsers": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Dotted module paths to custom parser classes."
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "git": {"type": "boolean", "default": true},
+        "logs": {"type": "boolean", "default": true},
+        "config": {"type": "boolean", "default": true},
+        "ci_context": {"type": "boolean", "default": true},
+        "dependencies": {"type": "boolean", "default": true},
+        "otel": {"type": "boolean", "default": true}
+      },
+      "additionalProperties": false,
+      "description": "Toggle individual evidence collectors on or off."
+    }
+  },
+  "additionalProperties": true
+}
