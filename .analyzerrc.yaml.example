@@ -1,0 +1,30 @@
+# .analyzerrc.yaml - Project-level configuration for ai-test-failure-analyzer
+# Place this file in your project root as .analyzerrc.yaml
+
+# Path to your test results file (relative to project root)
+results_path: test-results/results.json
+
+# Output configuration
+output:
+  format: markdown    # markdown | json | ctrf | csv | html
+  file: null          # Optional: write output to this file instead of stdout
+
+# Minimum confidence threshold for hypotheses (0-100)
+confidence_threshold: 0
+
+# Maximum number of hypotheses to show (null = unlimited)
+max_hypotheses: null
+
+# Test file patterns to exclude from analysis
+exclude_patterns: []
+  # - "**/node_modules/**"
+  # - "**/vendor/**"
+
+# Evidence collector toggles
+evidence:
+  git: true
+  logs: true
+  config: true
+  ci_context: true
+  dependencies: true
+  otel: true
