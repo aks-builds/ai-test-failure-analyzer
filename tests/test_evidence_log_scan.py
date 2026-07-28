@@ -1,6 +1,5 @@
 """Tests for evidence log scanner."""
 
-
 from analyzer.evidence.log_scan import scan_logs
 
 

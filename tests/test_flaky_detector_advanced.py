@@ -6,8 +6,12 @@ from analyzer.parsers.base import NormalizedFailure
 
 def _failure(title, status="failed"):
     return NormalizedFailure(
-        id=f"f-{title}", framework="jest", suite="tests",
-        title=title, file="test.js", status=status,
+        id=f"f-{title}",
+        framework="jest",
+        suite="tests",
+        title=title,
+        file="test.js",
+        status=status,
     )
 
 

@@ -8,7 +8,9 @@ class TestRemediationCoverage:
     def test_all_parser_frameworks_have_language(self):
         missing = []
         for p in list_parsers():
-            fw = p.name.replace("Parser", "").replace("Json", "").replace("Xml", "").replace("Log", "").lower()
+            fw = (
+                p.name.replace("Parser", "").replace("Json", "").replace("Xml", "").replace("Log", "").lower()
+            )
             lang = language_for_framework(fw)
             if lang == "unknown" and fw not in ("allure", "sarif", "ctrf"):
                 missing.append(fw)

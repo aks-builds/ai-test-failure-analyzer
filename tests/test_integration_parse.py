@@ -16,7 +16,9 @@ class TestFullParsePipeline:
         assert parser_cls is not None, f"No parser detected for {fixture_name}"
         framework, results = parse(path)
         assert isinstance(framework, str)
-        assert len(results) >= min_results, f"Expected >= {min_results} results from {fixture_name}, got {len(results)}"
+        assert len(results) >= min_results, (
+            f"Expected >= {min_results} results from {fixture_name}, got {len(results)}"
+        )
         return results
 
     def test_allure(self):

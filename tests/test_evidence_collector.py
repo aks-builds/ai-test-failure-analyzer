@@ -1,6 +1,5 @@
 """Tests for evidence collection from git and config sources."""
 
-
 from analyzer.evidence.graph import EvidenceGraph, EvidenceNode
 
 
@@ -24,6 +23,7 @@ class TestEvidenceGraphOperations:
         g.add_node(EvidenceNode(id="a", type="git", ref="x", weight=2.0, excerpt=""))
         g.add_node(EvidenceNode(id="b", type="config", ref="y", weight=1.0, excerpt=""))
         from analyzer.evidence.graph import EvidenceEdge
+
         g.add_edge(EvidenceEdge(src="a", dst="b", relation="related", weight=0.5))
         total = g.total_weight("f1")
         assert isinstance(total, (int, float))

@@ -8,7 +8,9 @@ class TestPackageMetadata:
     def test_has_version(self):
         result = subprocess.run(
             [sys.executable, "-c", "from analyzer import __version__; print(__version__)"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
         assert result.returncode == 0
         version = result.stdout.strip()
@@ -17,7 +19,9 @@ class TestPackageMetadata:
     def test_version_format(self):
         result = subprocess.run(
             [sys.executable, "-c", "from analyzer import __version__; print(__version__)"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
         version = result.stdout.strip()
         parts = version.split(".")
@@ -26,8 +30,14 @@ class TestPackageMetadata:
 
     def test_parser_count(self):
         result = subprocess.run(
-            [sys.executable, "-c", "from analyzer.parsers.catalog import parser_count; print(parser_count())"],
-            capture_output=True, text=True, timeout=10,
+            [
+                sys.executable,
+                "-c",
+                "from analyzer.parsers.catalog import parser_count; print(parser_count())",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
         assert result.returncode == 0
         count = int(result.stdout.strip())

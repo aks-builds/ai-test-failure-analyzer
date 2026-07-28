@@ -1,6 +1,5 @@
 """Tests for the analysis cache module."""
 
-
 from analyzer.cache import CacheKey, load_cached
 
 

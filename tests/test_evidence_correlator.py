@@ -5,7 +5,9 @@ from analyzer.parsers.base import NormalizedFailure
 
 
 def _failure(**kw):
-    defaults = dict(id="f1", framework="pytest", suite="tests", title="test_x", file="test.py", status="failed")
+    defaults = dict(
+        id="f1", framework="pytest", suite="tests", title="test_x", file="test.py", status="failed"
+    )
     defaults.update(kw)
     return NormalizedFailure(**defaults)
 

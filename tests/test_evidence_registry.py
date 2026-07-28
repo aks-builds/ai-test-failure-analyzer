@@ -1,6 +1,5 @@
 """Tests for the evidence collector registry."""
 
-
 from analyzer.evidence.collector import EvidenceCollector
 from analyzer.evidence.registry import EvidenceRegistry
 
