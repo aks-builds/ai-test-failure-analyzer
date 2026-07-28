@@ -10,7 +10,7 @@ evidence chain and `file:line` precision. No guesses. No fixture noise.
 
 [![CI](https://github.com/aks-builds/ai-test-failure-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/aks-builds/ai-test-failure-analyzer/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/aks-builds/ai-test-failure-analyzer/actions/workflows/codeql.yml/badge.svg)](https://github.com/aks-builds/ai-test-failure-analyzer/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/aks-builds/ai-test-failure-analyzer/badge)](https://securityscorecards.dev/viewer/?uri=github.com/aks-builds/ai-test-failure-analyzer)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/aks-builds/ai-test-failure-analyzer/badge)](https://scorecard.dev/viewer/?uri=github.com/aks-builds/ai-test-failure-analyzer)
 [![npm](https://img.shields.io/npm/v/ai-test-failure-analyzer)](https://www.npmjs.com/package/ai-test-failure-analyzer)
 [![PyPI](https://img.shields.io/pypi/v/ai-test-failure-analyzer)](https://pypi.org/project/ai-test-failure-analyzer)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
