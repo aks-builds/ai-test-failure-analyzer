@@ -249,12 +249,12 @@ analyzer/                   Python package (MCP server + CLI + 10-phase pipeline
   parsers/                  30 framework parsers with content-sniff detection
   evidence/                 Evidence collectors (git, logs, config, flaky history)
   intelligence/             Flaky detector (FlaKat + Jaccard), clusterer, enricher
-  render/                   Report rendering (Markdown, ANSI, CTRF)
+  render/                   Report rendering (Markdown, ANSI, CTRF, CSV, HTML)
   ui/                       User interfaces (CLI, TUI, Web)
   orchestrator.py           10-phase analysis pipeline
 bin/cli.js                  Zero-dep Node wrapper (ai-analyze command)
 skills/                     Claude Code agent skill
-tests/                      266 pytest tests + 15 framework fixtures
+tests/                      700+ pytest tests + 15 framework fixtures
 test/                       Node CLI smoke tests
 docs/                       Architecture docs, usage guide, research
 ```
@@ -265,13 +265,13 @@ walkthrough of each pipeline phase.
 ## Testing
 
 ```bash
-pytest tests/ -q            # Python: 266 tests covering parsers, correlator,
-                            #   noise filter, evidence graph, workspace scanner
+make test                   # Python: 700+ tests covering parsers, correlator,
+                            #   renderers, evidence graph, policy, flaky detection
 npm test                    # Node: CLI smoke tests (--version, --help, install)
 ```
 
 <p align="center">
-  <img src=".github/media/tests-passing.png" width="700" alt="266 tests passing across 30 framework parsers" />
+  <img src=".github/media/tests-passing.png" width="700" alt="700+ tests passing across 30 framework parsers" />
 </p>
 
 ## Supply chain security
