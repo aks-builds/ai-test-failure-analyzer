@@ -1,6 +1,5 @@
 """Tests for HTML report renderer."""
 
-
 from analyzer.render.html import _confidence_color, _esc, _status_badge
 
 

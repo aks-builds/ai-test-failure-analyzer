@@ -7,8 +7,12 @@ from analyzer.parsers.base import NormalizedFailure
 
 def _failure(id, title, msg=""):
     return NormalizedFailure(
-        id=id, framework="pytest", suite="tests",
-        title=title, file="test.py", status="failed",
+        id=id,
+        framework="pytest",
+        suite="tests",
+        title=title,
+        file="test.py",
+        status="failed",
         error_message=msg,
     )
 

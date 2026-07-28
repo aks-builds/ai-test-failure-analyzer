@@ -8,10 +8,16 @@ from analyzer.trend import TrendSnapshot, compute_trend
 def _snap(failed=5, total=10, ts_offset=0):
     return TrendSnapshot(
         timestamp=time.time() - ts_offset,
-        framework="pytest", total_tests=total, failed=failed,
-        passed=total - failed, skipped=0, hypothesis_count=1,
-        top_hypothesis="h", top_confidence=80,
-        elapsed_seconds=1.0, tags=[],
+        framework="pytest",
+        total_tests=total,
+        failed=failed,
+        passed=total - failed,
+        skipped=0,
+        hypothesis_count=1,
+        top_hypothesis="h",
+        top_confidence=80,
+        elapsed_seconds=1.0,
+        tags=[],
     )
 
 

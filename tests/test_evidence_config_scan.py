@@ -1,6 +1,5 @@
 """Tests for evidence config scanner."""
 
-
 from analyzer.evidence.config_scan import scan_config
 
 

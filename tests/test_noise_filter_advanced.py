@@ -1,6 +1,5 @@
 """Advanced noise filter tests for internal helpers."""
 
-
 from analyzer.noise_filter import _fingerprint, _path_is_noisy, _text_is_noisy
 
 

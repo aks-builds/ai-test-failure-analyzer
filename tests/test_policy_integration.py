@@ -29,12 +29,7 @@ def _result(n_failed=2, n_passed=8, top_confidence=80, flakiness=0.0):
 class TestPolicyWithConfig:
     def test_rc_config_policy_section(self, tmp_path):
         config_file = tmp_path / ".analyzerrc.yaml"
-        config_file.write_text(
-            "policy:\n"
-            "  max_failures: 5\n"
-            "  min_confidence: 50\n"
-            "  no_flaky: true\n"
-        )
+        config_file.write_text("policy:\n  max_failures: 5\n  min_confidence: 50\n  no_flaky: true\n")
         rc = load_rc_config(workspace=tmp_path)
         policy = rc.raw.get("policy", {})
         result = _result(n_failed=2, top_confidence=80)

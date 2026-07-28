@@ -6,9 +6,16 @@ from analyzer.orchestrator import AnalysisResult
 
 def _result(**kw):
     defaults = dict(
-        framework="pytest", failures=[], git={}, logs={}, config={},
-        matrix=[], clusters=[], hypotheses=[],
-        report_markdown="# Report", elapsed_seconds=1.0,
+        framework="pytest",
+        failures=[],
+        git={},
+        logs={},
+        config={},
+        matrix=[],
+        clusters=[],
+        hypotheses=[],
+        report_markdown="# Report",
+        elapsed_seconds=1.0,
     )
     defaults.update(kw)
     return AnalysisResult(**defaults)

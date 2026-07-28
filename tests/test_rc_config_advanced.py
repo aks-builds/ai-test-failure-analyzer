@@ -1,6 +1,5 @@
 """Advanced rc_config tests: edge cases and nesting."""
 
-
 from analyzer.rc_config import load_rc_config
 
 

@@ -6,9 +6,16 @@ from analyzer.render.html import render_html_report
 
 def _result(**kw):
     defaults = dict(
-        framework="pytest", failures=[], git={}, logs={}, config={},
-        matrix=[], clusters=[], hypotheses=[],
-        report_markdown="", elapsed_seconds=0.0,
+        framework="pytest",
+        failures=[],
+        git={},
+        logs={},
+        config={},
+        matrix=[],
+        clusters=[],
+        hypotheses=[],
+        report_markdown="",
+        elapsed_seconds=0.0,
     )
     defaults.update(kw)
     return AnalysisResult(**defaults)
