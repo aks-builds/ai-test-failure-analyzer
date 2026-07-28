@@ -1,6 +1,5 @@
 """Tests for the analysis cache module."""
 
-from pathlib import Path
 
 from analyzer.cache import CacheKey, load_cached
 

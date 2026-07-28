@@ -1,6 +1,6 @@
 """Tests for the LLM enrichment prompt builder."""
 
-from analyzer.enricher import _build_prompt, EnrichConfig
+from analyzer.enricher import EnrichConfig, _build_prompt
 from analyzer.orchestrator import AnalysisResult
 
 

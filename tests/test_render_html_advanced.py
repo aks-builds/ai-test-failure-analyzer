@@ -1,7 +1,7 @@
 """Advanced tests for HTML report renderer."""
 
-from analyzer.render.html import render_html_report
 from analyzer.orchestrator import AnalysisResult
+from analyzer.render.html import render_html_report
 
 
 def _result(**kw):

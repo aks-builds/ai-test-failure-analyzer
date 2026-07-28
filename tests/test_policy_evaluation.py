@@ -1,7 +1,7 @@
 """Tests for policy evaluation with AnalysisResult."""
 
-from analyzer.policy import evaluate_policies, PolicyResult
 from analyzer.orchestrator import AnalysisResult
+from analyzer.policy import PolicyResult, evaluate_policies
 
 
 def _result(**kw):

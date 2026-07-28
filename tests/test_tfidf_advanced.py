@@ -1,6 +1,6 @@
 """Advanced TF-IDF tests with real text."""
 
-from analyzer.intelligence._tfidf import tokenize, build_tfidf, cosine_similarity
+from analyzer.intelligence._tfidf import build_tfidf, cosine_similarity, tokenize
 
 
 class TestTfidfAdvanced:

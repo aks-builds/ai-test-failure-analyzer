@@ -1,21 +1,20 @@
 """Integration tests for policy engine with rc_config."""
 
-from pathlib import Path
 from unittest.mock import MagicMock
 
-from analyzer.policy import evaluate_policies, all_passed
+from analyzer.policy import all_passed, evaluate_policies
 from analyzer.rc_config import load_rc_config
 
 
 def _result(n_failed=2, n_passed=8, top_confidence=80, flakiness=0.0):
     r = MagicMock()
     failures = []
-    for i in range(n_failed):
+    for _i in range(n_failed):
         f = MagicMock()
         f.status = "failed"
         f.flakiness_score = flakiness
         failures.append(f)
-    for i in range(n_passed):
+    for _i in range(n_passed):
         f = MagicMock()
         f.status = "passed"
         f.flakiness_score = 0.0

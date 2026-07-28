@@ -1,8 +1,7 @@
 """Tests for HTML report renderer."""
 
-from unittest.mock import MagicMock
 
-from analyzer.render.html import _esc, _confidence_color, _status_badge
+from analyzer.render.html import _confidence_color, _esc, _status_badge
 
 
 class TestHTMLHelpers:

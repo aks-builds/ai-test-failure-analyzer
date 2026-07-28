@@ -1,7 +1,7 @@
 """Tests that remediation covers all 30 supported frameworks."""
 
-from analyzer.remediation import language_for_framework, run_command_for_framework
 from analyzer.parsers.catalog import list_parsers
+from analyzer.remediation import language_for_framework
 
 
 class TestRemediationCoverage:
