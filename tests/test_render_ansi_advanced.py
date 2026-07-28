@@ -1,6 +1,7 @@
 """Advanced tests for ANSI terminal renderer."""
 
 from io import StringIO
+
 from rich.console import Console
 
 from analyzer.render.ansi import render_ansi_report

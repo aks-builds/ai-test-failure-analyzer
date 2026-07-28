@@ -1,6 +1,6 @@
 """Tests for the config/settings module."""
 
-from analyzer.config import settings, github_token, github_repository, reset_settings_cache
+from analyzer.config import github_repository, github_token, reset_settings_cache, settings
 
 
 class TestConfigSettings:

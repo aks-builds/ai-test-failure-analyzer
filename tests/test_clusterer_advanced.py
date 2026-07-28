@@ -1,7 +1,7 @@
 """Advanced clusterer tests with multi-failure input."""
 
-from analyzer.intelligence.clusterer import cluster_failures_v2
 from analyzer.evidence.graph import EvidenceGraph
+from analyzer.intelligence.clusterer import cluster_failures_v2
 from analyzer.parsers.base import NormalizedFailure
 
 

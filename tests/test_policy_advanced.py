@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock
 
-from analyzer.policy import evaluate_policies, all_passed, PolicyResult
+from analyzer.policy import PolicyResult, all_passed, evaluate_policies
 
 
 class TestPolicyEdgeCases:

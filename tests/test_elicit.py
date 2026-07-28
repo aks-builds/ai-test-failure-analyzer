@@ -2,7 +2,7 @@
 
 import pytest
 
-from analyzer.elicit import Question, get, QUESTIONS
+from analyzer.elicit import QUESTIONS, Question, get
 
 
 class TestElicitQuestions:

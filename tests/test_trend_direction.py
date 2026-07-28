@@ -1,7 +1,8 @@
 """Tests for trend direction computation."""
 
-from analyzer.trend import compute_trend, TrendSnapshot
 import time
+
+from analyzer.trend import TrendSnapshot, compute_trend
 
 
 def _snap(failed=5, total=10, ts_offset=0):

@@ -1,7 +1,8 @@
 """Tests for git history scanner helpers."""
 
-from analyzer.evidence.git_scan import _is_git_repo, _flag_risks
 from pathlib import Path
+
+from analyzer.evidence.git_scan import _flag_risks, _is_git_repo
 
 
 class TestGitScan:

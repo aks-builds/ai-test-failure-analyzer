@@ -1,6 +1,5 @@
 """Tests for evidence collection from git and config sources."""
 
-from pathlib import Path
 
 from analyzer.evidence.graph import EvidenceGraph, EvidenceNode
 

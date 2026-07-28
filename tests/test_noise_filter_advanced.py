@@ -1,8 +1,7 @@
 """Advanced noise filter tests for internal helpers."""
 
-from pathlib import Path
 
-from analyzer.noise_filter import _path_is_noisy, _text_is_noisy, _fingerprint
+from analyzer.noise_filter import _fingerprint, _path_is_noisy, _text_is_noisy
 
 
 class TestPathIsNoisy:

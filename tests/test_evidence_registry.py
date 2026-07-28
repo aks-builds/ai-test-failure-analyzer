@@ -1,9 +1,8 @@
 """Tests for the evidence collector registry."""
 
-from pathlib import Path
 
-from analyzer.evidence.registry import EvidenceRegistry
 from analyzer.evidence.collector import EvidenceCollector
+from analyzer.evidence.registry import EvidenceRegistry
 
 
 class TestEvidenceRegistry:

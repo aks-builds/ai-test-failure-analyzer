@@ -2,7 +2,7 @@
 
 import pytest
 
-from analyzer.security import validate_git_args, SecurityError
+from analyzer.security import SecurityError, validate_git_args
 
 
 class TestShellInjection:

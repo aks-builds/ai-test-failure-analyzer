@@ -1,7 +1,7 @@
 """Advanced scorer tests with varied evidence weights."""
 
+from analyzer.evidence.graph import EvidenceEdge, EvidenceGraph, EvidenceNode
 from analyzer.intelligence.scorer import score_cluster
-from analyzer.evidence.graph import EvidenceGraph, EvidenceNode, EvidenceEdge
 from analyzer.parsers.base import NormalizedFailure
 
 

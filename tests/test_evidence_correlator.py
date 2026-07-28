@@ -1,6 +1,6 @@
 """Tests for the evidence correlator module."""
 
-from analyzer.evidence.correlator import correlate, _extract_endpoint
+from analyzer.evidence.correlator import _extract_endpoint, correlate
 from analyzer.parsers.base import NormalizedFailure
 
 

@@ -1,9 +1,9 @@
 """Tests for the remediation template module."""
 
 from analyzer.remediation import (
+    install_prefix_for_language,
     language_for_framework,
     run_command_for_framework,
-    install_prefix_for_language,
 )
 
 
