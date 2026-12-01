@@ -1,12 +1,12 @@
 # Stage 1: build
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 WORKDIR /build
 COPY pyproject.toml README.md ./
 COPY analyzer/ analyzer/
 RUN pip install --no-cache-dir build && python -m build --wheel
 
 # Stage 2: runtime
-FROM python:3.12-slim
+FROM python:3.15-slim
 LABEL org.opencontainers.image.source="https://github.com/aks-builds/ai-test-failure-analyzer"
 LABEL org.opencontainers.image.description="AI-powered test failure analyzer"
 WORKDIR /workspace
